@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cuaca 7 Hari ASN</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .weather-header {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .weather-title { font-size: 1.05rem; font-weight: 700; color: #2d3748; }
+    .loc-badge {
+      font-size: 0.75rem; background: #eef2ff; color: #667eea; padding: 5px 10px;
+      border-radius: 999px; font-weight: 600; max-width: 190px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .weather-actions { display: flex; gap: 8px; margin-bottom: 12px; }
+    .city-search { display: none; gap: 8px; margin-bottom: 12px; }
+    .city-search.show { display: flex; }
+    .city-search input {
+      flex: 1; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;
+      font-size: 0.9rem; background: #f7fafc; font-family: inherit;
+    }
+    .city-search button {
+      padding: 10px 14px; border: none; border-radius: 8px; background: #667eea;
+      color: #fff; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+    }
+    .weather-status {
+      font-size: 0.86rem; color: #718096; padding: 12px 4px;
+      text-align: center; line-height: 1.5;
+    }
+    .weather-list { display: flex; flex-direction: column; gap: 10px; }
+    .day-row {
+      border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 12px; background: #fafbff;
+    }
+    .day-row.weekend { background: #fffaf0; border-color: #fbd38d; }
+    .day-row.holiday { background: #faf5ff; border-color: #d6bcfa; }
+    .day-top {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 8px;
+    }
+    .day-date { font-weight: 700; font-size: 0.92rem; color: #2d3748; }
+    .day-sub { font-size: 0.76rem; color: #718096; margin-top: 1px; }
+    .day-badge {
+      font-size: 0.7rem; font-weight: 700; padding: 4px 9px;
+      border-radius: 999px; white-space: nowrap; max-width: 160px;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .badge-kerja { background: #e6fffa; color: #2c7a7b; }
+    .badge-libur { background: #feebc8; color: #c05621; }
+    .badge-holiday { background: #e9d8fd; color: #6b46c1; }
+    .day-weather { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .weather-emoji { font-size: 1.7rem; line-height: 1; }
+    .weather-desc { flex: 1; }
+    .weather-main { font-weight: 600; font-size: 0.9rem; color: #2d3748; }
+    .weather-meta { font-size: 0.78rem; color: #718096; margin-top: 2px; }
+    .gear-box {
+      background: #fff; border-left: 4px solid #667eea; border-radius: 6px;
+      padding: 8px 10px; font-size: 0.82rem; color: #2d3748;
+      line-height: 1.45; margin-bottom: 6px;
+    }
+    .fun-note {
+      font-size: 0.79rem; color: #5a67d8; font-style: italic; line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a href="index.html" class="back-btn">← Menu</a>
+      <span class="topbar-title">🌤️ Cuaca & Libur</span>
+    </div>
+
+    <div class="card">
+      <div class="weather-header">
+        <div class="weather-title">Cuaca 7 Hari ke Depan</div>
+        <div class="loc-badge" id="locBadge">Mencari lokasi...</div>
+      </div>
+
+      <div class="weather-actions">
+        <button class="btn-small primary" onclick="getGPSWeather()">📍 Pakai GPS</button>
+        <button class="btn-small" onclick="toggleCitySearch()">🔍 Cari Kota</button>
+      </div>
+
+      <div class="city-search" id="citySearch">
+        <input type="text" id="cityInput" placeholder="Contoh: Makassar, Jakarta..." />
+        <button onclick="searchCityWeather()">Cek</button>
+      </div>
+
+      <div class="weather-status" id="weatherStatus">Memuat ramalan cuaca...</div>
+      <div class="weather-list" id="weatherList"></div>
+    </div>
+
+    <div class="note">🌦️ Data cuaca dari Open-Meteo. Sabtu/Minggu & hari libur nasional ditandai otomatis.</div>
+  </div>
+
+  <script>
+    const LOC_KEY = 'cuacaLocASN';
+    const locBadge = document.getElementById('locBadge');
+    const weatherStatus = document.getElementById('weatherStatus');
+    const weatherList = document.getElementById('weatherList');
+    const citySearch = document.getElementById('citySearch');
+    const cityInput = document.getElementById('cityInput');
+
+    const HARI_LIBUR = {
+      '2026-12-24': 'Cuti Bersama Natal',
+      '2026-12-25': 'Hari Raya Natal',
+      '2026-12-31': 'Malam Tahun Baru',
+      '2027-01-01': 'Hari Tahun Baru',
+      '2027-01-05': 'Isra Mikraj Nabi Muhammad SAW',
+      '2027-02-05': 'Cuti Bersama Tahun Baru Imlek',
+      '2027-02-06': 'Tahun Baru Imlek',
+      '2027-03-19': 'Hari Suci Nyepi',
+      '2027-04-02': 'Wafat Isa Al Masih',
+      '2027-05-01': 'Hari Buruh Internasional',
+      '2027-05-06': 'Kenaikan Isa Al Masih',
+      '2027-06-01': 'Hari Lahir Pancasila',
+      '2027-08-17': 'Hari Kemerdekaan RI',
+      '2027-12-24': 'Cuti Bersama Natal',
+      '2027-12-25': 'Hari Raya Natal',
+      '2027-12-31': 'Malam Tahun Baru'
+    };
+
+    function toggleCitySearch() {
+      citySearch.classList.toggle('show');
+      if (citySearch.classList.contains('show')) cityInput.focus();
+    }
+    function setStatus(msg) {
+      weatherStatus.textContent = msg;
+      weatherStatus.style.display = msg ? 'block' : 'none';
+    }
+
+    function getWeatherInfo(code, tempMax, rainProb, uvMax, isLibur) {
+      let icon = '🌤️', desc = 'Berawan sebagian', gear = '', fun = '';
+      if (code === 0) { icon = '☀️'; desc = 'Cerah'; }
+      else if (code === 1 || code === 2) { icon = '🌤️'; desc = 'Sebagian berawan'; }
+      else if (code === 3) { icon = '☁️'; desc = 'Mendung'; }
+      else if (code === 45 || code === 48) { icon = '🌫️'; desc = 'Berkabut'; }
+      else if (code >= 51 && code <= 57) { icon = '🌦️'; desc = 'Gerimis'; }
+      else if (code >= 61 && code <= 67) { icon = '🌧️'; desc = 'Hujan'; }
+      else if (code >= 71 && code <= 77) { icon = '❄️'; desc = 'Salju'; }
+      else if (code >= 80 && code <= 82) { icon = '🌧️'; desc = 'Hujan lebat'; }
+      else if (code >= 95) { icon = '⛈️'; desc = 'Badai petir'; }
+
+      const isHeavyRain = (code >= 63 && code <= 67) || (code >= 80 && code <= 82) || code >= 95 || rainProb >= 70;
+      const isRain = (code >= 51 && code <= 62) || rainProb >= 40;
+      const isHot = tempMax >= 32 || uvMax >= 7;
+
+      if (isHeavyRain) {
+        icon = code >= 95 ? '⛈️' : '☔';
+        if (code >= 95) desc = 'Badai petir'; else if (code >= 80) desc = 'Hujan lebat';
+        gear = '☔🧥 Bawa payung besar + mantel/jas hujan, siapkan sepatu/sandal cadangan.';
+        fun = isLibur
+          ? 'Libur! Kalau mau keluar rumah, bawa payung biar gak basah kuyup 🏖️☔'
+          : 'Bawa payung, jangan sampai basah kuyup sebelum sampai meja kerja 😅';
+      } else if (isRain) {
+        icon = '🌦️'; if (code >= 61) desc = 'Hujan sedang';
+        gear = '☂️ Siapkan payung lipat atau jas hujan tipis di tas.';
+        fun = isLibur
+          ? 'Mau libur tapi hujan? Payung lipat aman di tas, tetap bisa jalan-jalan ☂️😎'
+          : 'Mending repot bawa payung daripada repot nyari alasan telat gara-gara hujan 😂';
+      } else if (code === 3 || code === 45 || code === 48) {
+        gear = '☁️ Sedia payung lipat buat jaga-jaga, langit lagi mode "moody".';
+        fun = isLibur
+          ? 'Mendung pas libur, cocok buat santai di rumah ☕☁️'
+          : 'Mendung doang, santai dulu — tapi payung lipat tetap siaga di tas 😌';
+      } else if (isHot) {
+        icon = '☀️';
+        gear = '☀️🕶️ Pakai topi, kacamata, sunscreen, dan bawa botol minum.';
+        fun = isLibur
+          ? 'Panas terik pas libur, siapkan minuman dingin dan topi 🥤🕶️'
+          : 'Panas terik! Jangan sampai keringetan kayak habis lari maraton 🥵';
+      } else {
+        gear = '😎 Cuaca bersahabat. Berangkat santai, tetap semangat kerja!';
+        fun = isLibur
+          ? 'Cuaca enak buat libur — nikmati waktu santai 🌈😌'
+          : 'Cuaca enak gini, pas banget buat ngantor tanpa drama 🌈';
+      }
+      return { icon, desc, gear, fun };
+    }
+
+    async function fetchWeather(lat, lon, label) {
+      setStatus('Memuat ramalan cuaca...');
+      weatherList.innerHTML = '';
+      locBadge.textContent = label || 'Lokasi Anda';
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max&timezone=auto&forecast_days=7`;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Gagal');
+        const data = await res.json();
+        const daily = data.daily;
+        weatherList.innerHTML = '';
+        for (let i = 0; i < daily.time.length; i++) {
+          const dateStr = daily.time[i];
+          const dateObj = new Date(dateStr + 'T00:00:00');
+          const dayName = dateObj.toLocaleDateString('id-ID', { weekday: 'long' });
+          const shortDate = dateObj.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+          const dayIdx = dateObj.getDay();
+          const isWeekend = dayIdx === 0 || dayIdx === 6;
+          const holidayName = HARI_LIBUR[dateStr] || null;
+          const isHoliday = Boolean(holidayName);
+          const isLibur = isWeekend || isHoliday;
+
+          const code = daily.weather_code[i];
+          const tMax = Math.round(daily.temperature_2m_max[i]);
+          const tMin = Math.round(daily.temperature_2m_min[i]);
+          const rainProb = daily.precipitation_probability_max[i] ?? 0;
+          const uvMax = daily.uv_index_max[i] ?? 0;
+          const info = getWeatherInfo(code, tMax, rainProb, uvMax, isLibur);
+
+          let badgeClass = 'badge-kerja', badgeText = '💼 Hari Kerja';
+          if (isHoliday) { badgeClass = 'badge-holiday'; badgeText = `🎉 Libur: ${holidayName}`; }
+          else if (isWeekend) { badgeClass = 'badge-libur'; badgeText = '🏖️ Libur / Weekend'; }
+
+          const row = document.createElement('div');
+          row.className = 'day-row' + (isHoliday ? ' holiday' : isWeekend ? ' weekend' : '');
+          row.innerHTML = `
+            <div class="day-top">
+              <div>
+                <div class="day-date">${dayName}, ${shortDate}</div>
+                <div class="day-sub">${i === 0 ? 'Hari ini' : i === 1 ? 'Besok' : 'Prakiraan'}</div>
+              </div>
+              <span class="day-badge ${badgeClass}">${badgeText}</span>
+            </div>
+            <div class="day-weather">
+              <div class="weather-emoji">${info.icon}</div>
+              <div class="weather-desc">
+                <div class="weather-main">${info.desc}</div>
+                <div class="weather-meta">🌡️ ${tMin}°–${tMax}°C · ☔ Peluang hujan ${rainProb}%</div>
+              </div>
+            </div>
+            <div class="gear-box">${info.gear}</div>
+            <div class="fun-note">"${info.fun}"</div>
+          `;
+          weatherList.appendChild(row);
+        }
+        setStatus('');
+      } catch {
+        setStatus('⚠️ Gagal memuat cuaca. Coba "📍 Pakai GPS" atau cari kota manual.');
+      }
+    }
+
+    async function reverseGeocode(lat, lon) {
+      try {
+        const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=id`);
+        if (!res.ok) return 'Lokasi Anda';
+        const data = await res.json();
+        const city = data.city || data.locality || data.principalSubdivision || 'Lokasi Anda';
+        return city + (data.principalSubdivision && data.principalSubdivision !== city ? ', ' + data.principalSubdivision : '');
+      } catch { return 'Lokasi Anda'; }
+    }
+
+    function getGPSWeather() {
+      setStatus('Mencari lokasi GPS Anda...');
+      if (!navigator.geolocation) return setStatus('Browser tidak mendukung GPS.');
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const name = await reverseGeocode(pos.coords.latitude, pos.coords.longitude);
+          localStorage.setItem(LOC_KEY, JSON.stringify({ lat: pos.coords.latitude, lon: pos.coords.longitude, name }));
+          fetchWeather(pos.coords.latitude, pos.coords.longitude, name);
+        },
+        () => {
+          setStatus('Izin lokasi ditolak. Menampilkan Makassar (default).');
+          fetchWeather(-5.1477, 119.4327, 'Makassar (default)');
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 }
+      );
+    }
+
+    async function searchCityWeather() {
+      const q = cityInput.value.trim();
+      if (!q) return;
+      setStatus('Mencari kota...');
+      try {
+        const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=id&format=json`);
+        const data = await res.json();
+        if (!data.results || !data.results.length) return setStatus('Kota tidak ditemukan.');
+        const place = data.results[0];
+        const name = place.name + (place.admin1 ? ', ' + place.admin1 : '');
+        localStorage.setItem(LOC_KEY, JSON.stringify({ lat: place.latitude, lon: place.longitude, name }));
+        citySearch.classList.remove('show');
+        fetchWeather(place.latitude, place.longitude, name);
+      } catch { setStatus('Gagal mencari kota.'); }
+    }
+
+    function initWeather() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(LOC_KEY) || 'null');
+        if (saved && saved.lat && saved.lon) return fetchWeather(saved.lat, saved.lon, saved.name);
+      } catch {}
+      getGPSWeather();
+    }
+    initWeather();
+  </script>
+</body>
+</html>
