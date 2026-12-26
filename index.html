@@ -3,28 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kalkulator Pensiun ASN</title>
+  <title>Kalkulator Pensiun ASN & Cuaca Kerja</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       min-height: 100vh;
-      padding: 20px 16px;
+      padding: 20px 16px 40px;
       color: #1a202c;
     }
     .container { max-width: 480px; margin: 0 auto; }
     h1 {
-      font-size: 1.4rem;
+      font-size: 1.35rem;
       text-align: center;
       color: #fff;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       text-shadow: 0 2px 4px rgba(0,0,0,0.2);
     }
     .card {
       background: #fff;
       border-radius: 16px;
-      padding: 24px;
+      padding: 20px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.15);
       margin-bottom: 16px;
     }
@@ -42,7 +42,7 @@
       border: 2px solid #e2e8f0;
       border-radius: 8px;
       background: #f7fafc;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     input[type="date"]:focus {
       outline: none;
@@ -52,7 +52,7 @@
     .radio-group { display: flex; gap: 12px; }
     .radio-option {
       flex: 1;
-      padding: 14px 12px;
+      padding: 14px 10px;
       border: 2px solid #e2e8f0;
       border-radius: 8px;
       text-align: center;
@@ -71,44 +71,37 @@
     .result {
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       color: #fff;
-      padding: 20px;
+      padding: 18px;
       border-radius: 12px;
-      margin-top: 16px;
+      margin-top: 14px;
       display: none;
     }
     .result.show { display: block; }
     .result-label {
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       opacity: 0.9;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
     .result-value {
-      font-size: 1.3rem;
+      font-size: 1.25rem;
       font-weight: 700;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
-    .result-value.big { font-size: 1.7rem; }
+    .result-value.big { font-size: 1.65rem; }
     .result-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .result-box {
       background: rgba(255,255,255,0.15);
-      padding: 12px;
+      padding: 12px 8px;
       border-radius: 8px;
       text-align: center;
     }
-    .result-box .num {
-      font-size: 1.3rem;
-      font-weight: 700;
-      margin-bottom: 2px;
-    }
-    .result-box .lbl {
-      font-size: 0.72rem;
-      opacity: 0.9;
-    }
+    .result-box .num { font-size: 1.2rem; font-weight: 700; margin-bottom: 2px; }
+    .result-box .lbl { font-size: 0.7rem; opacity: 0.9; }
     .countdown-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -116,44 +109,198 @@
     }
     .countdown-item {
       background: rgba(255,255,255,0.2);
-      padding: 12px 8px;
+      padding: 10px 6px;
       border-radius: 8px;
       text-align: center;
     }
-    .countdown-item .num {
-      font-size: 1.4rem;
-      font-weight: 700;
-      margin-bottom: 2px;
-    }
+    .countdown-item .num { font-size: 1.35rem; font-weight: 700; margin-bottom: 2px; }
     .countdown-item .lbl {
-      font-size: 0.68rem;
+      font-size: 0.65rem;
       opacity: 0.85;
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
     .share-btn {
       width: 100%;
-      padding: 14px;
+      padding: 13px;
       background: #fff;
       color: #667eea;
       border: none;
       border-radius: 8px;
       font-weight: 700;
-      font-size: 1rem;
+      font-size: 0.98rem;
       cursor: pointer;
-      margin-top: 18px;
+      margin-top: 16px;
       display: none;
     }
     .share-btn.show { display: block; }
     .share-btn:active { transform: scale(0.98); }
     .note {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: #fff;
       text-align: center;
-      margin-top: 4px;
-      padding: 12px;
-      line-height: 1.6;
+      margin-top: 2px;
+      padding: 10px;
+      line-height: 1.55;
       opacity: 0.9;
+    }
+
+    /* Weather section */
+    .weather-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .weather-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #2d3748;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .loc-badge {
+      font-size: 0.75rem;
+      background: #eef2ff;
+      color: #667eea;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      max-width: 190px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .weather-actions {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .btn-small {
+      flex: 1;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 2px solid #e2e8f0;
+      background: #f7fafc;
+      color: #4a5568;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .btn-small:active { transform: scale(0.98); }
+    .btn-small.primary {
+      background: #667eea;
+      border-color: #667eea;
+      color: #fff;
+    }
+    .city-search {
+      display: none;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .city-search.show { display: flex; }
+    .city-search input {
+      flex: 1;
+      padding: 10px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: #f7fafc;
+    }
+    .city-search button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      background: #667eea;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .weather-status {
+      font-size: 0.86rem;
+      color: #718096;
+      padding: 12px 4px;
+      text-align: center;
+      line-height: 1.5;
+    }
+    .weather-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .day-row {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      background: #fafbff;
+    }
+    .day-row.weekend {
+      background: #fffaf0;
+      border-color: #fbd38d;
+    }
+    .day-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .day-date {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #2d3748;
+    }
+    .day-sub {
+      font-size: 0.76rem;
+      color: #718096;
+      margin-top: 1px;
+    }
+    .day-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-kerja { background: #e6fffa; color: #2c7a7b; }
+    .badge-libur { background: #feebc8; color: #c05621; }
+    .day-weather {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .weather-emoji { font-size: 1.7rem; line-height: 1; }
+    .weather-desc { flex: 1; }
+    .weather-main {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #2d3748;
+    }
+    .weather-meta {
+      font-size: 0.78rem;
+      color: #718096;
+      margin-top: 2px;
+    }
+    .gear-box {
+      background: #fff;
+      border-left: 4px solid #667eea;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      color: #2d3748;
+      line-height: 1.45;
+      margin-bottom: 6px;
+    }
+    .fun-note {
+      font-size: 0.79rem;
+      color: #5a67d8;
+      font-style: italic;
+      line-height: 1.4;
     }
   </style>
 </head>
@@ -174,51 +321,74 @@
           <input type="radio" name="bup" value="60"> 60 tahun
         </label>
       </div>
+
+      <div class="result" id="result">
+        <div class="result-label">Perkiraan Tanggal Pensiun (BUP)</div>
+        <div class="result-value big" id="tglPensiun">—</div>
+
+        <div class="result-row">
+          <div class="result-box">
+            <div class="num" id="hariPensiun">—</div>
+            <div class="lbl">Hari</div>
+          </div>
+          <div class="result-box">
+            <div class="num" id="usiaSaatIni">—</div>
+            <div class="lbl">Usia Saat Ini</div>
+          </div>
+        </div>
+
+        <div class="result-label">Sisa Waktu Menuju Pensiun</div>
+        <div class="countdown-grid">
+          <div class="countdown-item">
+            <div class="num" id="sisaTahun">0</div>
+            <div class="lbl">Tahun</div>
+          </div>
+          <div class="countdown-item">
+            <div class="num" id="sisaBulan">0</div>
+            <div class="lbl">Bulan</div>
+          </div>
+          <div class="countdown-item">
+            <div class="num" id="sisaHari">0</div>
+            <div class="lbl">Hari</div>
+          </div>
+        </div>
+
+        <div class="result-label" style="margin-top: 16px;">Total Sisa Hari</div>
+        <div class="result-value" id="totalHari">—</div>
+
+        <button class="share-btn" id="shareBtn" onclick="shareResult()">📤 Bagikan Hasil</button>
+      </div>
     </div>
 
-    <div class="result" id="result">
-      <div class="result-label">Perkiraan Tanggal Pensiun (BUP)</div>
-      <div class="result-value big" id="tglPensiun">—</div>
-
-      <div class="result-row">
-        <div class="result-box">
-          <div class="num" id="hariPensiun">—</div>
-          <div class="lbl">Hari</div>
-        </div>
-        <div class="result-box">
-          <div class="num" id="usiaSaatIni">—</div>
-          <div class="lbl">Usia Saat Ini</div>
-        </div>
+    <!-- Kartu Cuaca -->
+    <div class="card">
+      <div class="weather-header">
+        <div class="weather-title">🌤️ Cuaca 7 Hari ke Depan</div>
+        <div class="loc-badge" id="locBadge">Mencari lokasi...</div>
       </div>
 
-      <div class="result-label">Sisa Waktu Menuju Pensiun</div>
-      <div class="countdown-grid">
-        <div class="countdown-item">
-          <div class="num" id="sisaTahun">0</div>
-          <div class="lbl">Tahun</div>
-        </div>
-        <div class="countdown-item">
-          <div class="num" id="sisaBulan">0</div>
-          <div class="lbl">Bulan</div>
-        </div>
-        <div class="countdown-item">
-          <div class="num" id="sisaHari">0</div>
-          <div class="lbl">Hari</div>
-        </div>
+      <div class="weather-actions">
+        <button class="btn-small primary" onclick="getGPSWeather()">📍 Pakai GPS</button>
+        <button class="btn-small" onclick="toggleCitySearch()">🔍 Cari Kota</button>
       </div>
 
-      <div class="result-label" style="margin-top: 18px;">Total Sisa Hari</div>
-      <div class="result-value" id="totalHari">—</div>
+      <div class="city-search" id="citySearch">
+        <input type="text" id="cityInput" placeholder="Contoh: Makassar, Jakarta..." />
+        <button onclick="searchCityWeather()">Cek</button>
+      </div>
 
-      <button class="share-btn" id="shareBtn" onclick="shareResult()">📤 Bagikan Hasil</button>
+      <div class="weather-status" id="weatherStatus">Memuat ramalan cuaca...</div>
+      <div class="weather-list" id="weatherList"></div>
     </div>
 
     <div class="note">
-      ⚠️ Ini <strong>perkiraan</strong> berdasarkan BUP. Ketentuan resmi (misal pensiun mulai bulan berikutnya) bisa berbeda — konfirmasi ke bagian kepegawaian.
+      ⚠️ Kalkulator pensiun adalah <strong>perkiraan</strong> berdasarkan BUP. Ketentuan resmi bisa berbeda — konfirmasi ke bagian kepegawaian.<br>
+      🌦️ Data cuaca dari Open-Meteo, perkiraan bisa berubah sewaktu-waktu.
     </div>
   </div>
 
   <script>
+    /* ================= KALKULATOR PENSIUN ================= */
     const STORAGE_KEY = 'kalkulatorPensiunASN';
     const lahirEl = document.getElementById('lahir');
     const bupInputs = document.querySelectorAll('input[name="bup"]');
@@ -227,7 +397,6 @@
     const resultEl = document.getElementById('result');
     const shareBtn = document.getElementById('shareBtn');
 
-    // Muat data tersimpan
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
       if (saved.lahir) lahirEl.value = saved.lahir;
@@ -269,7 +438,6 @@
       document.getElementById('tglPensiun').textContent = fmt(pensiun);
       document.getElementById('hariPensiun').textContent = hari;
 
-      // Usia saat ini
       let usiaTahun = now.getFullYear() - lahir.getFullYear();
       let usiaBulan = now.getMonth() - lahir.getMonth();
       let usiaHari = now.getDate() - lahir.getDate();
@@ -284,7 +452,6 @@
       }
       document.getElementById('usiaSaatIni').textContent = `${usiaTahun} th ${usiaBulan} bl`;
 
-      // Countdown
       if (pensiun <= now) {
         document.getElementById('sisaTahun').textContent = '0';
         document.getElementById('sisaBulan').textContent = '0';
@@ -345,6 +512,210 @@
     }));
 
     if (lahirEl.value) hitung();
+
+    /* ================= CUACA & PERLENGKAPAN ================= */
+    const LOC_KEY = 'cuacaLocASN';
+    const locBadge = document.getElementById('locBadge');
+    const weatherStatus = document.getElementById('weatherStatus');
+    const weatherList = document.getElementById('weatherList');
+    const citySearch = document.getElementById('citySearch');
+    const cityInput = document.getElementById('cityInput');
+
+    function toggleCitySearch() {
+      citySearch.classList.toggle('show');
+      if (citySearch.classList.contains('show')) cityInput.focus();
+    }
+
+    function setStatus(msg) {
+      weatherStatus.textContent = msg;
+      weatherStatus.style.display = msg ? 'block' : 'none';
+    }
+
+    function getWeatherInfo(code, tempMax, rainProb, uvMax) {
+      // WMO weather interpretation codes
+      let icon = '🌤️', desc = 'Berawan sebagian', gear = '', fun = '';
+
+      if (code === 0) {
+        icon = '☀️'; desc = 'Cerah';
+      } else if (code === 1 || code === 2) {
+        icon = '🌤️'; desc = 'Sebagian berawan';
+      } else if (code === 3) {
+        icon = '☁️'; desc = 'Mendung';
+      } else if (code === 45 || code === 48) {
+        icon = '🌫️'; desc = 'Berkabut';
+      } else if (code >= 51 && code <= 57) {
+        icon = '🌦️'; desc = 'Gerimis';
+      } else if (code >= 61 && code <= 67) {
+        icon = '🌧️'; desc = 'Hujan';
+      } else if (code >= 71 && code <= 77) {
+        icon = '❄️'; desc = 'Salju';
+      } else if (code >= 80 && code <= 82) {
+        icon = '🌧️'; desc = 'Hujan lebat';
+      } else if (code >= 95) {
+        icon = '⛈️'; desc = 'Badai petir';
+      }
+
+      const isHeavyRain = (code >= 63 && code <= 67) || (code >= 80 && code <= 82) || code >= 95 || rainProb >= 70;
+      const isRain = (code >= 51 && code <= 62) || rainProb >= 40;
+      const isHot = tempMax >= 32 || uvMax >= 7;
+
+      if (isHeavyRain) {
+        icon = code >= 95 ? '⛈️' : '☔';
+        if (code >= 95) desc = 'Badai petir';
+        else if (code >= 80) desc = 'Hujan lebat';
+        gear = '☔🧥 Bawa payung besar + mantel/jas hujan, siapkan sepatu/sandal cadangan.';
+        fun = 'Bawa payung, jangan sampai basah kuyup sebelum sampai meja kerja 😅';
+      } else if (isRain) {
+        icon = '🌦️';
+        if (code >= 61) desc = 'Hujan sedang';
+        gear = '☂️ Siapkan payung lipat atau jas hujan tipis di tas.';
+        fun = 'Mending repot bawa payung daripada repot nyari alasan telat gara-gara hujan 😂';
+      } else if (code === 3 || code === 45 || code === 48) {
+        gear = '☁️ Sedia payung lipat buat jaga-jaga, langit lagi mode "moody".';
+        fun = 'Mendung doang, santai dulu — tapi payung lipat tetap siaga di tas 😌';
+      } else if (isHot) {
+        icon = '☀️';
+        gear = '☀️🕶️ Pakai topi, kacamata, sunscreen, dan bawa botol minum.';
+        fun = 'Panas terik! Jangan sampai keringetan kayak habis lari maraton 🥵';
+      } else {
+        gear = '😎 Cuaca bersahabat. Berangkat santai, tetap semangat kerja!';
+        fun = 'Cuaca enak gini, pas banget buat ngantor tanpa drama 🌈';
+      }
+
+      return { icon, desc, gear, fun };
+    }
+
+    async function fetchWeather(lat, lon, label) {
+      setStatus('Memuat ramalan cuaca...');
+      weatherList.innerHTML = '';
+      locBadge.textContent = label || 'Lokasi Anda';
+
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max&timezone=auto&forecast_days=7`;
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Gagal mengambil data');
+        const data = await res.json();
+        const daily = data.daily;
+        if (!daily || !daily.time) throw new Error('Data tidak tersedia');
+
+        weatherList.innerHTML = '';
+        for (let i = 0; i < daily.time.length; i++) {
+          const dateObj = new Date(daily.time[i] + 'T00:00:00');
+          const dayName = dateObj.toLocaleDateString('id-ID', { weekday: 'long' });
+          const shortDate = dateObj.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+          const dayIdx = dateObj.getDay(); // 0 Minggu, 6 Sabtu
+          const isWeekend = dayIdx === 0 || dayIdx === 6;
+
+          const code = daily.weather_code[i];
+          const tMax = Math.round(daily.temperature_2m_max[i]);
+          const tMin = Math.round(daily.temperature_2m_min[i]);
+          const rainProb = daily.precipitation_probability_max[i] ?? 0;
+          const uvMax = daily.uv_index_max[i] ?? 0;
+
+          const info = getWeatherInfo(code, tMax, rainProb, uvMax);
+
+          const row = document.createElement('div');
+          row.className = 'day-row' + (isWeekend ? ' weekend' : '');
+          row.innerHTML = `
+            <div class="day-top">
+              <div>
+                <div class="day-date">${dayName}, ${shortDate}</div>
+                <div class="day-sub">${i === 0 ? 'Hari ini' : i === 1 ? 'Besok' : 'Prakiraan'}</div>
+              </div>
+              <span class="day-badge ${isWeekend ? 'badge-libur' : 'badge-kerja'}">
+                ${isWeekend ? '🏖️ Libur / Weekend' : '💼 Hari Kerja'}
+              </span>
+            </div>
+            <div class="day-weather">
+              <div class="weather-emoji">${info.icon}</div>
+              <div class="weather-desc">
+                <div class="weather-main">${info.desc}</div>
+                <div class="weather-meta">🌡️ ${tMin}°–${tMax}°C · ☔ Peluang hujan ${rainProb}%</div>
+              </div>
+            </div>
+            <div class="gear-box">${info.gear}</div>
+            <div class="fun-note">"${info.fun}"</div>
+          `;
+          weatherList.appendChild(row);
+        }
+
+        setStatus('');
+      } catch (err) {
+        setStatus('⚠️ Gagal memuat cuaca. Coba tekan "📍 Pakai GPS" atau cari kota manual.');
+      }
+    }
+
+    async function reverseGeocode(lat, lon) {
+      try {
+        const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=id`);
+        if (!res.ok) return 'Lokasi Anda';
+        const data = await res.json();
+        const city = data.city || data.locality || data.principalSubdivision || 'Lokasi Anda';
+        const region = data.principalSubdivision && data.principalSubdivision !== city ? ', ' + data.principalSubdivision : '';
+        return city + region;
+      } catch {
+        return 'Lokasi Anda';
+      }
+    }
+
+    function getGPSWeather() {
+      setStatus('Mencari lokasi GPS Anda...');
+      if (!navigator.geolocation) {
+        setStatus('Browser tidak mendukung GPS. Gunakan pencarian kota manual.');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          const name = await reverseGeocode(lat, lon);
+          localStorage.setItem(LOC_KEY, JSON.stringify({ lat, lon, name }));
+          fetchWeather(lat, lon, name);
+        },
+        () => {
+          // Fallback: Makassar
+          setStatus('Izin lokasi ditolak/gagal. Menampilkan Makassar — bisa diganti lewat "Cari Kota".');
+          const fallback = { lat: -5.1477, lon: 119.4327, name: 'Makassar (default)' };
+          fetchWeather(fallback.lat, fallback.lon, fallback.name);
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 }
+      );
+    }
+
+    async function searchCityWeather() {
+      const q = cityInput.value.trim();
+      if (!q) return;
+      setStatus('Mencari kota...');
+      try {
+        const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=id&format=json`);
+        const data = await res.json();
+        if (!data.results || data.results.length === 0) {
+          setStatus('Kota tidak ditemukan. Coba nama lain.');
+          return;
+        }
+        const place = data.results[0];
+        const name = place.name + (place.admin1 ? ', ' + place.admin1 : '');
+        localStorage.setItem(LOC_KEY, JSON.stringify({ lat: place.latitude, lon: place.longitude, name }));
+        citySearch.classList.remove('show');
+        fetchWeather(place.latitude, place.longitude, name);
+      } catch {
+        setStatus('Gagal mencari kota. Periksa koneksi internet.');
+      }
+    }
+
+    function initWeather() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(LOC_KEY) || 'null');
+        if (saved && saved.lat && saved.lon) {
+          fetchWeather(saved.lat, saved.lon, saved.name);
+          return;
+        }
+      } catch {}
+      getGPSWeather();
+    }
+
+    initWeather();
   </script>
 </body>
 </html>
