@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tebak Logika ASN</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .logic-card { background: linear-gradient(180deg, #ffffff 0%, #fffaf0 100%); border-top: 4px solid #d69e2e; }
+    .logic-header {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .logic-title { font-size: 1.08rem; font-weight: 700; color: #744210; }
+    .logic-stats { display: flex; gap: 6px; }
+    .logic-pill {
+      font-size: 0.73rem; font-weight: 700; padding: 4px 9px;
+      border-radius: 999px; background: #fefcbf; color: #744210; white-space: nowrap;
+    }
+    .logic-pill.best { background: #e6fffa; color: #234e52; }
+    .logic-start {
+      width: 100%; padding: 14px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #d69e2e, #b7791f); color: #fff;
+      font-weight: 800; font-size: 1.02rem; cursor: pointer;
+      box-shadow: 0 6px 16px rgba(214,158,46,.35); font-family: inherit;
+    }
+    .logic-start:active { transform: scale(0.98); }
+    .logic-desc { font-size: 0.84rem; color: #718096; margin-bottom: 14px; line-height: 1.5; }
+    .logic-qbox {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 16px; margin-bottom: 12px;
+    }
+    .logic-qnum { font-size: 0.75rem; font-weight: 700; color: #b7791f; margin-bottom: 6px; }
+    .logic-qtext { font-size: 0.97rem; font-weight: 600; line-height: 1.55; color: #2d3748; }
+    .logic-options { display: flex; flex-direction: column; gap: 9px; }
+    .logic-option {
+      width: 100%; text-align: left; padding: 12px 14px; border-radius: 10px;
+      border: 2px solid #cbd5e0; background: #fff; color: #2d3748;
+      font-size: 0.9rem; font-weight: 600; cursor: pointer; line-height: 1.4;
+      transition: all 0.15s; font-family: inherit;
+    }
+    .logic-option:active { transform: scale(0.98); }
+    .logic-option.correct { background: #c6f6d5; border-color: #38a169; color: #22543d; }
+    .logic-option.wrong { background: #fed7d7; border-color: #e53e3e; color: #822727; }
+    .logic-option:disabled { cursor: default; }
+    .logic-explain {
+      margin-top: 12px; padding: 12px; border-radius: 10px;
+      background: #f0fff4; border-left: 4px solid #38a169;
+      font-size: 0.85rem; color: #22543d; line-height: 1.55; display: none;
+    }
+    .logic-explain.show { display: block; animation: popIn 0.25s ease; }
+    .logic-next {
+      margin-top: 12px; width: 100%; padding: 13px; border: none;
+      border-radius: 10px; background: #38a169; color: #fff;
+      font-weight: 700; font-size: 0.95rem; cursor: pointer; display: none;
+      font-family: inherit;
+    }
+    .logic-next.show { display: block; }
+    .logic-result {
+      background: #fefcbf; border: 2px dashed #d69e2e; border-radius: 12px;
+      padding: 16px; text-align: center;
+    }
+    .logic-result-title { font-size: 1.1rem; font-weight: 800; color: #744210; margin-bottom: 6px; }
+    .logic-result-score { font-size: 1.6rem; font-weight: 800; color: #744210; margin-bottom: 4px; }
+    .logic-result-text { font-size: 0.85rem; color: #975a16; margin-bottom: 10px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a href="index.html" class="back-btn">← Menu</a>
+      <span class="topbar-title">🧠 Tebak Logika ASN</span>
+    </div>
+
+    <div class="card logic-card">
+      <div class="logic-header">
+        <div class="logic-title">Tebak-Tebakan Logika</div>
+        <div class="logic-stats">
+          <span class="logic-pill" id="logicProgress">0/8</span>
+          <span class="logic-pill best" id="logicBest">🏆 0</span>
+        </div>
+      </div>
+
+      <div id="logicStartArea">
+        <div class="logic-desc">8 teka-teki logika ringan ala kantor. Gak perlu ngitung ribet—cukup logika sehat &amp; sedikit humor 😄</div>
+        <button class="logic-start" onclick="startLogicQuiz()">🧠 MULAI TEBAK-TEBAKAN</button>
+      </div>
+
+      <div id="logicPlayArea" style="display:none;">
+        <div class="logic-qbox">
+          <div class="logic-qnum" id="logicQnum">Soal 1/8</div>
+          <div class="logic-qtext" id="logicQtext">—</div>
+        </div>
+        <div class="logic-options" id="logicOptions"></div>
+        <div class="logic-explain" id="logicExplain"></div>
+        <button class="logic-next" id="logicNext" onclick="nextLogicQuestion()">Soal Berikutnya →</button>
+      </div>
+
+      <div id="logicResultArea" style="display:none;"></div>
+    </div>
+
+    <div class="note">🧠 Rekor skor terbaik tersimpan otomatis di HP Anda.</div>
+  </div>
+
+  <script>
+    const LOGIC_BANK = [
+      { q: 'Ayah Budi punya 5 anak: Andi, Beni, Cici, Dedi, dan siapa?',
+        options: ['Eko', 'Budi', 'Fajar', 'Tidak tahu'], answer: 1,
+        explain: 'Anak kelima adalah Budi sendiri—kalimatnya "Ayah Budi punya 5 anak".' },
+      { q: 'Mana yang lebih berat: 1 kg besi atau 1 kg kapas?',
+        options: ['1 kg besi', '1 kg kapas', 'Sama berat', 'Tergantung cuaca'], answer: 2,
+        explain: 'Keduanya 1 kg, jadi beratnya sama!' },
+      { q: '5 mesin membuat 5 barang dalam 5 menit. Berapa menit 100 mesin membuat 100 barang?',
+        options: ['5 menit', '100 menit', '20 menit', '500 menit'], answer: 0,
+        explain: '1 mesin bikin 1 barang dalam 5 menit, jadi 100 mesin paralel tetap 5 menit.' },
+      { q: 'Kamu ikut lari maraton dan menyalip pelari di posisi ke-2. Sekarang kamu di posisi ke berapa?',
+        options: ['Ke-1', 'Ke-2', 'Ke-3', 'Ke-4'], answer: 1,
+        explain: 'Menyalip posisi ke-2 berarti kamu mengambil posisi ke-2, bukan ke-1.' },
+      { q: 'Berapa bulan dalam setahun yang memiliki 28 hari?',
+        options: ['1 bulan', '2 bulan', 'Semua 12 bulan', '6 bulan'], answer: 2,
+        explain: 'Semua bulan punya tanggal 28—Februari cuma yang paling pendek.' },
+      { q: 'Kamu masuk ruangan gelap dan hanya punya 1 batang korek api. Ada lilin, lampu minyak, dan tungku. Apa yang dinyalakan duluan?',
+        options: ['Lilin', 'Lampu minyak', 'Tungku', 'Korek api'], answer: 3,
+        explain: 'Ya korek apinya dulu—kalau tidak, semua benda itu gak bisa dinyalakan 😄' },
+      { q: 'Semakin banyak diambil, semakin besar. Apa itu?',
+        options: ['Lubang', 'Gunung', 'Bayangan', 'Api'], answer: 0,
+        explain: 'Lubang makin digali makin besar.' },
+      { q: 'Berapa hasil 1 + 2 + 3 + ... + 10?',
+        options: ['45', '50', '55', '60'], answer: 2,
+        explain: 'Pakai pasangan: (1+10) × 10 ÷ 2 = 55.' },
+      { q: 'Kakek, ayah, dan anak pergi bersama. Total 3 orang, tapi disebut 2 ayah dan 2 anak. Kenapa?',
+        options: ['Salah hitung', 'Kakek juga ayah dari si ayah', 'Anak itu kembar', 'Ada satu yang bukan keluarga'], answer: 1,
+        explain: 'Kakek adalah ayah dari si ayah, dan si ayah adalah ayah dari si anak.' },
+      { q: 'Angka 9 muncul berapa kali jika menulis angka 1 sampai 100?',
+        options: ['10 kali', '19 kali', '20 kali', '21 kali'], answer: 2,
+        explain: 'Di satuan muncul 10 kali (9,19,...,99), di puluhan muncul 10 kali (90–99). Total 20.' },
+      { q: 'Apa yang terus naik dan tidak pernah turun?',
+        options: ['Harga cabai', 'Umur', 'Termometer', 'Lift'], answer: 1,
+        explain: 'Umur selalu bertambah, tidak pernah turun 😄 (harga cabai kadang turun, kok).' },
+      { q: 'Bu Ani punya 5 permen untuk 5 anak. Tiap anak dapat 1 permen, tapi kotak masih berisi 1 permen. Bagaimana bisa?',
+        options: ['Kotaknya ajaib', 'Anak terakhir dapat permen + kotaknya', 'Ada permen cadangan', 'Salah hitung'], answer: 1,
+        explain: 'Anak kelima mendapat permen sekaligus kotaknya—jadi tiap anak dapat 1 dan masih ada 1 di kotak.' },
+      { q: 'Kemarin adalah hari Rabu. Lusa hari apa?',
+        options: ['Jumat', 'Sabtu', 'Minggu', 'Kamis'], answer: 1,
+        explain: 'Hari ini Kamis → besok Jumat → lusa Sabtu.' },
+      { q: 'Jam dinding menunjukkan pukul 15.00. Berapa derajat sudut antara jarum jam dan jarum menit?',
+        options: ['45°', '60°', '90°', '180°'], answer: 2,
+        explain: 'Jarum menit di angka 12, jarum jam di angka 3 → 3 jam × 30° = 90°.' }
+    ];
+
+    const LOGIC_BEST_KEY = 'logikaBestASN';
+    const LOGIC_TOTAL_PER_SESSION = 8;
+    let logicQuiz = [];
+    let logicIndex = 0;
+    let logicScore = 0;
+    let logicAnswered = false;
+
+    function getLogicBest() {
+      try { return parseInt(localStorage.getItem(LOGIC_BEST_KEY) || '0', 10) || 0; }
+      catch { return 0; }
+    }
+    function updateLogicBestUI() {
+      document.getElementById('logicBest').textContent = '🏆 ' + getLogicBest();
+    }
+    updateLogicBestUI();
+
+    function shuffleLogic(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startLogicQuiz() {
+      logicQuiz = shuffleLogic(LOGIC_BANK).slice(0, LOGIC_TOTAL_PER_SESSION);
+      logicIndex = 0;
+      logicScore = 0;
+      logicAnswered = false;
+      document.getElementById('logicStartArea').style.display = 'none';
+      document.getElementById('logicResultArea').style.display = 'none';
+      document.getElementById('logicPlayArea').style.display = 'block';
+      renderLogicQuestion();
+    }
+
+    function renderLogicQuestion() {
+      logicAnswered = false;
+      const q = logicQuiz[logicIndex];
+      document.getElementById('logicProgress').textContent = `${logicIndex + 1}/${logicQuiz.length}`;
+      document.getElementById('logicQnum').textContent = `Soal ${logicIndex + 1} dari ${logicQuiz.length}`;
+      document.getElementById('logicQtext').textContent = q.q;
+      const explainEl = document.getElementById('logicExplain');
+      explainEl.classList.remove('show');
+      explainEl.textContent = '';
+      document.getElementById('logicNext').classList.remove('show');
+      const optWrap = document.getElementById('logicOptions');
+      optWrap.innerHTML = '';
+      q.options.forEach((opt, i) => {
+        const b = document.createElement('button');
+        b.className = 'logic-option';
+        b.textContent = `${String.fromCharCode(65 + i)}. ${opt}`;
+        b.onclick = () => answerLogic(i);
+        optWrap.appendChild(b);
+      });
+    }
+
+    function answerLogic(selected) {
+      if (logicAnswered) return;
+      logicAnswered = true;
+      const q = logicQuiz[logicIndex];
+      const opts = document.querySelectorAll('#logicOptions .logic-option');
+      opts.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === q.answer) btn.classList.add('correct');
+        if (i === selected && i !== q.answer) btn.classList.add('wrong');
+      });
+      if (selected === q.answer) logicScore++;
+      const explainEl = document.getElementById('logicExplain');
+      explainEl.textContent = (selected === q.answer ? '✅ Benar! ' : '❌ Kurang tepat. ') + q.explain;
+      explainEl.classList.add('show');
+      document.getElementById('logicNext').classList.add('show');
+    }
+
+    function nextLogicQuestion() {
+      logicIndex++;
+      if (logicIndex >= logicQuiz.length) { finishLogicQuiz(); return; }
+      renderLogicQuestion();
+    }
+
+    function finishLogicQuiz() {
+      document.getElementById('logicPlayArea').style.display = 'none';
+      const total = logicQuiz.length;
+      const score = logicScore;
+      let badge, text;
+      if (score === total) { badge = '🧠 Jenius Logika ASN'; text = 'Sempurna! Otakmu tajam seperti pisau analisis anggaran.'; }
+      else if (score >= total - 2) { badge = '😎 Cerdas Cermat'; text = 'Hebat! Sedikit lagi jadi detektif kantor.'; }
+      else if (score >= total / 2) { badge = '🙂 Calon Detektif'; text = 'Lumayan! Latihan sedikit lagi biar makin tajam.'; }
+      else { badge = '😅 Perlu Ngopi Dulu'; text = 'Santai, kopi dulu biar logika makin panas ☕'; }
+
+      const best = getLogicBest();
+      let newBestNote = '';
+      if (score > best) {
+        localStorage.setItem(LOGIC_BEST_KEY, String(score));
+        updateLogicBestUI();
+        newBestNote = '<div style="font-size:.78rem; font-weight:700; color:#2c7a7b; margin-bottom:6px;">🏆 Rekor baru tersimpan!</div>';
+      }
+      document.getElementById('logicProgress').textContent = `${total}/${total}`;
+      const area = document.getElementById('logicResultArea');
+      area.style.display = 'block';
+      area.innerHTML = `
+        <div class="logic-result">
+          <div style="font-size:2rem; margin-bottom:4px;">🎉</div>
+          <div class="logic-result-title">${badge}</div>
+          <div class="logic-result-score">${score} / ${total}</div>
+          <div class="logic-result-text">${text}</div>
+          ${newBestNote}
+          <div class="choice-list">
+            <button class="choice-btn" style="text-align:center;" onclick="startLogicQuiz()">🔁 Main Lagi</button>
+            <button class="choice-btn" style="text-align:center;" onclick="shareLogicResult(${score}, ${total})">📤 Bagikan Skor</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function shareLogicResult(score, total) {
+      const text = `🧠 Tebak Logika ASN\n\nSkor aku: ${score}/${total}\n\nCoba juga di Toolkit ASN!`;
+      if (navigator.share) navigator.share({ title: 'Tebak Logika ASN', text }).catch(() => {});
+      else navigator.clipboard.writeText(text).then(() => alert('Skor disalin!'));
+    }
+  </script>
+</body>
+</html>
