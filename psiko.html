@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analisa Psikologis ASN</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .psiko-card { background: linear-gradient(180deg, #ffffff 0%, #f5f3ff 100%); border-top: 4px solid #805ad5; }
+    .psiko-header {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .psiko-title { font-size: 1.08rem; font-weight: 700; color: #44337a; }
+    .psiko-badge-count {
+      font-size: 0.73rem; font-weight: 700; padding: 4px 9px;
+      border-radius: 999px; background: #e9d8fd; color: #44337a; white-space: nowrap;
+    }
+    .psiko-desc { font-size: 0.84rem; color: #718096; margin-bottom: 14px; line-height: 1.55; }
+    .psiko-disclaimer {
+      font-size: 0.74rem; color: #744210; background: #fefcbf;
+      border: 1px solid #f6e05e; border-radius: 10px; padding: 9px 11px;
+      margin-bottom: 14px; line-height: 1.45;
+    }
+    .psiko-start {
+      width: 100%; padding: 14px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #805ad5, #553c9a); color: #fff;
+      font-weight: 800; font-size: 1.02rem; cursor: pointer;
+      box-shadow: 0 6px 16px rgba(128, 90, 213, 0.35); font-family: inherit;
+    }
+    .psiko-start:active { transform: scale(0.98); }
+    .psiko-resume {
+      width: 100%; margin-bottom: 10px; padding: 12px; border-radius: 12px;
+      border: 2px solid #805ad5; background: #faf5ff; color: #44337a;
+      font-weight: 700; font-size: 0.88rem; cursor: pointer; text-align: left;
+      font-family: inherit; line-height: 1.4;
+    }
+    .psiko-resume:active { transform: scale(0.98); }
+
+    .quiz-progress-wrap {
+      height: 8px; background: #e9d8fd; border-radius: 999px;
+      overflow: hidden; margin-bottom: 12px;
+    }
+    .quiz-progress-bar {
+      height: 100%; width: 0%; background: linear-gradient(90deg, #805ad5, #b794f4);
+      border-radius: 999px; transition: width 0.25s ease;
+    }
+    .quiz-qbox {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 16px; margin-bottom: 12px;
+    }
+    .quiz-qnum { font-size: 0.75rem; font-weight: 700; color: #6b46c1; margin-bottom: 6px; }
+    .quiz-qtext { font-size: 0.96rem; font-weight: 600; line-height: 1.55; color: #2d3748; }
+    .quiz-options { display: flex; flex-direction: column; gap: 9px; }
+    .quiz-option {
+      width: 100%; text-align: left; padding: 12px 14px; border-radius: 10px;
+      border: 2px solid #cbd5e0; background: #fff; color: #2d3748;
+      font-size: 0.9rem; font-weight: 600; cursor: pointer; line-height: 1.45;
+      transition: all 0.15s; font-family: inherit;
+    }
+    .quiz-option:active { transform: scale(0.98); border-color: #805ad5; background: #faf5ff; }
+    .quiz-option.selected { border-color: #805ad5; background: #e9d8fd; color: #44337a; }
+    .quiz-option:disabled { opacity: 0.75; cursor: default; }
+
+    .result-badge-box {
+      background: linear-gradient(135deg, #805ad5, #553c9a); color: #fff;
+      border-radius: 14px; padding: 18px; text-align: center; margin-bottom: 14px;
+    }
+    .result-badge-emoji { font-size: 2.4rem; margin-bottom: 6px; }
+    .result-badge-title { font-size: 1.16rem; font-weight: 800; margin-bottom: 6px; }
+    .result-badge-sub { font-size: 0.84rem; opacity: 0.92; line-height: 1.5; }
+
+    .dim-list { display: flex; flex-direction: column; gap: 11px; margin-bottom: 14px; }
+    .dim-row { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; }
+    .dim-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+    .dim-name { font-size: 0.86rem; font-weight: 700; color: #2d3748; }
+    .dim-score { font-size: 0.8rem; font-weight: 700; color: #6b46c1; }
+    .dim-track { height: 9px; background: #edf2f7; border-radius: 999px; overflow: hidden; }
+    .dim-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #805ad5, #b794f4); transition: width 0.4s ease; }
+
+    .insight-box {
+      background: #faf5ff; border-left: 4px solid #805ad5; border-radius: 8px;
+      padding: 12px; margin-bottom: 10px; font-size: 0.85rem; color: #44337a; line-height: 1.55;
+    }
+    .insight-box strong { display: block; margin-bottom: 3px; color: #553c9a; }
+    .result-actions { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
+    .action-btn {
+      width: 100%; padding: 12px 14px; border-radius: 10px; border: none;
+      font-weight: 700; font-size: 0.92rem; cursor: pointer; font-family: inherit;
+    }
+    .action-btn.primary { background: linear-gradient(135deg, #805ad5, #553c9a); color: #fff; }
+    .action-btn.secondary { background: #f7fafc; border: 2px solid #cbd5e0; color: #4a5568; }
+    .action-btn:active { transform: scale(0.98); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a href="index.html" class="back-btn">← Menu</a>
+      <span class="topbar-title">🔮 Analisa Psikologis</span>
+    </div>
+
+    <div class="card psiko-card">
+      <div class="psiko-header">
+        <div class="psiko-title">Profil Psikologis Kerja ASN</div>
+        <div class="psiko-badge-count" id="quizCountBadge">12 Soal</div>
+      </div>
+
+      <!-- AREA AWAL -->
+      <div id="psikoStartArea">
+        <div class="psiko-desc">
+          Jawab 12 skenario singkat khas dunia kantor ASN. Hasilnya: profil kekuatan kerja, 4 dimensi psikologis, dan tips refleksi yang santai.
+        </div>
+        <div class="psiko-disclaimer">
+          ⚠️ <strong>Catatan:</strong> Ini kuis refleksi diri &amp; hiburan, <strong>bukan diagnosis psikologis klinis</strong>. Anggap saja cermin seru buat mengenali gaya kerja sendiri.
+        </div>
+        <div id="psikoResumeBox"></div>
+        <button class="psiko-start" onclick="startPsikoQuiz()">🔮 MULAI ANALISA SEKARANG</button>
+      </div>
+
+      <!-- AREA KUIS -->
+      <div id="psikoPlayArea" style="display:none;">
+        <div class="quiz-progress-wrap">
+          <div class="quiz-progress-bar" id="quizProgressBar"></div>
+        </div>
+        <div class="quiz-qbox">
+          <div class="quiz-qnum" id="quizQnum">Soal 1/12</div>
+          <div class="quiz-qtext" id="quizQtext">—</div>
+        </div>
+        <div class="quiz-options" id="quizOptions"></div>
+      </div>
+
+      <!-- AREA HASIL -->
+      <div id="psikoResultArea" style="display:none;"></div>
+    </div>
+
+    <div class="note">🔮 Hasil &amp; riwayat terakhir otomatis tersimpan di HP Anda.</div>
+  </div>
+
+  <script>
+    const PSIKO_SAVE_KEY = 'psikoASNLastResult';
+
+    const DIMS = {
+      energi:     { label: '⚡ Energi & Ketahanan Stres', short: 'Energi & Stres' },
+      kolaborasi: { label: '🤝 Gaya Kolaborasi',           short: 'Kolaborasi' },
+      ketelitian: { label: '🔍 Ketelitian & Fokus',        short: 'Ketelitian' },
+      adaptasi:   { label: '🔄 Adaptasi & Keterbukaan',    short: 'Adaptasi' }
+    };
+
+    const QUESTIONS = [
+      {
+        q: 'Pagi Senin, tumpukan berkas menumpuk dan antrean warga di loket sudah panjang. Reaksi pertamamu?',
+        options: [
+          { text: 'Tarik napas, susun skala prioritas, lalu mulai dari yang paling mendesak', scores: { energi: 3, ketelitian: 2 } },
+          { text: 'Langsung koordinasi dengan rekan loket biar antrean terbagi rapi', scores: { kolaborasi: 3, energi: 1 } },
+          { text: 'Cari cara cepat/pintas baru biar antrean cepat habis', scores: { adaptasi: 3, energi: 1 } },
+          { text: 'Agak panik dulu, baru pelan-pelan kerjakan satu per satu', scores: { ketelitian: 2, energi: 1 } }
+        ]
+      },
+      {
+        q: 'Atasan mendadak mengubah rencana kerja mingguan di pagi hari. Kamu biasanya...',
+        options: [
+          { text: 'Cepat menyesuaikan jadwal & langsung cari solusi baru', scores: { adaptasi: 3, energi: 2 } },
+          { text: 'Tanya detail perubahan dulu biar tidak ada yang terlewat', scores: { ketelitian: 3, kolaborasi: 1 } },
+          { text: 'Ajak tim diskusi singkat membagi ulang tugas', scores: { kolaborasi: 3, adaptasi: 1 } },
+          { text: 'Butuh waktu sebentar buat menenangkan diri, lalu jalan terus', scores: { energi: 2, adaptasi: 1 } }
+        ]
+      },
+      {
+        q: 'Rekan baru tampak kebingungan memakai sistem aplikasi kantor. Apa yang kamu lakukan?',
+        options: [
+          { text: 'Bantu jelaskan pelan-pelan sambil kasih panduan praktis', scores: { kolaborasi: 3, ketelitian: 1 } },
+          { text: 'Tunjukkan trik cepat & jalan pintas yang sering kupakai', scores: { adaptasi: 3, kolaborasi: 1 } },
+          { text: 'Biarkan dia belajar mandiri dulu, baru kutanya kalau macet', scores: { ketelitian: 2, adaptasi: 1 } },
+          { text: 'Langsung ambil alih sebagian pekerjaannya biar cepat selesai', scores: { energi: 2, kolaborasi: 1 } }
+        ]
+      },
+      {
+        q: 'Kamu menemukan selisih kecil (Rp 5.000) di laporan keuangan yang sudah hampir dikumpulkan. Sikapmu?',
+        options: [
+          { text: 'Telusuri ulang sampai ketemu sumber selisihnya, walau agak lama', scores: { ketelitian: 3, energi: 1 } },
+          { text: 'Tanya rekan yang menyusun angka itu untuk kroscek bareng', scores: { kolaborasi: 3, ketelitian: 1 } },
+          { text: 'Catat koreksinya di lampiran & usulkan cara verifikasi baru', scores: { adaptasi: 3, ketelitian: 1 } },
+          { text: 'Laporkan jujur ke atasan meski agak deg-degan', scores: { energi: 2, ketelitian: 2 } }
+        ]
+      },
+      {
+        q: 'Seorang senior mengkritik cara kerjamu di depan tim. Bagaimana responsmu?',
+        options: [
+          { text: 'Dengarkan dulu, tarik napas, lalu tanya bagian mana yang bisa diperbaiki', scores: { energi: 3, adaptasi: 2 } },
+          { text: 'Minta waktu ngobrol empat mata setelah rapat biar lebih jelas', scores: { kolaborasi: 3, energi: 1 } },
+          { text: 'Cek ulang pekerjaan & bukti data sebelum menanggapi', scores: { ketelitian: 3, energi: 1 } },
+          { text: 'Terima masukan lalu langsung coba cara baru yang disarankan', scores: { adaptasi: 3, ketelitian: 1 } }
+        ]
+      },
+      {
+        q: 'Target bulanan mepet, tapi satu rekan tim mendadak cuti karena sakit. Kamu...',
+        options: [
+          { text: 'Bantu ambil sebagian tugasnya yang paling mendesak', scores: { kolaborasi: 3, energi: 2 } },
+          { text: 'Fokus selesaikan bagianku dengan rapi, lalu bantu sebisanya', scores: { ketelitian: 3, kolaborasi: 1 } },
+          { text: 'Usulkan pembagian tugas baru atau minta bantuan tim lain', scores: { adaptasi: 3, kolaborasi: 1 } },
+          { text: 'Tambahan lembur sedikit asal target tetap aman', scores: { energi: 3, ketelitian: 1 } }
+        ]
+      },
+      {
+        q: 'Kamu diminta pindah ke bidang tugas yang sama sekali belum kamu kuasai. Perasaan & tindakanmu?',
+        options: [
+          { text: 'Tantang! Langsung cari materi, tutorial, dan contoh kerjaan lama', scores: { adaptasi: 3, ketelitian: 2 } },
+          { text: 'Minta arahan & mentor dari rekan yang sudah berpengalaman', scores: { kolaborasi: 3, adaptasi: 1 } },
+          { text: 'Buat catatan rencana belajar bertahap biar tidak kewalahan', scores: { ketelitian: 3, energi: 1 } },
+          { text: 'Cemas sedikit, tapi tetap jalani sambil minta dukungan tim', scores: { energi: 2, adaptasi: 1 } }
+        ]
+      },
+      {
+        q: 'Dua rekan di ruangan mulai bersitegang soal pembagian kerja. Kamu berada di dekat situ...',
+        options: [
+          { text: 'Coba tenangkan suasana & bantu cari jalan tengah', scores: { kolaborasi: 3, energi: 2 } },
+          { text: 'Ajak mereka berdua duduk dan bicara berdasarkan data/fakta tugas', scores: { ketelitian: 3, kolaborasi: 1 } },
+          { text: 'Usulkan cara pembagian baru yang lebih adil dan jelas', scores: { adaptasi: 3, kolaborasi: 1 } },
+          { text: 'Mending fokus kerja sendiri dulu biar tidak ikut terbawa emosi', scores: { ketelitian: 2, energi: 1 } }
+        ]
+      },
+      {
+        q: 'Jam hampir pulang kantor, tiba-tiba atasan minta revisi cepat untuk besok pagi. Kamu...',
+        options: [
+          { text: 'Tarik napas, selesaikan bagian inti dulu dengan teliti', scores: { ketelitian: 3, energi: 2 } },
+          { text: 'Tanya prioritas revisi & minta masukan rekan yang paham konteks', scores: { kolaborasi: 3, ketelitian: 1 } },
+          { text: 'Cari cara paling efisien yang tetap memenuhi standar', scores: { adaptasi: 3, energi: 1 } },
+          { text: 'Terima dengan berat hati, kerjakan sambil ngopi biar tetap kuat', scores: { energi: 3, adaptasi: 1 } }
+        ]
+      },
+      {
+        q: 'Sistem offline saat warga mulai mengeluh dan antrean makin ramai. Apa yang kamu prioritaskan?',
+        options: [
+          { text: 'Tenangkan warga, jelaskan kondisi dengan sabar & ramah', scores: { kolaborasi: 3, energi: 2 } },
+          { text: 'Siapkan prosedur manual/cadangan dengan teliti biar data tetap benar', scores: { ketelitian: 3, adaptasi: 1 } },
+          { text: 'Cepat cari solusi teknis alternatif bareng tim IT', scores: { adaptasi: 3, kolaborasi: 1 } },
+          { text: 'Jaga ritme kerja sendiri agar tetap stabil menghadapi tekanan', scores: { energi: 3, ketelitian: 1 } }
+        ]
+      },
+      {
+        q: 'Ide perbaikan pelayananmu ditolak di rapat karena "sudah kebiasaan lama". Reaksimu?',
+        options: [
+          { text: 'Terima dulu, lalu cari data & contoh nyata untuk mengajukan ulang nanti', scores: { ketelitian: 3, energi: 2 } },
+          { text: 'Ajak rekan-rekan ngobrol informal untuk mencari dukungan & masukan', scores: { kolaborasi: 3, adaptasi: 1 } },
+          { text: 'Pivot ide: coba cara kecil dulu yang lebih mudah diterima', scores: { adaptasi: 3, kolaborasi: 1 } },
+          { text: 'Sedih sebentar, tapi tetap semangat kerja seperti biasa', scores: { energi: 2, adaptasi: 1 } }
+        ]
+      },
+      {
+        q: 'Menyusun laporan rutin bulanan yang isinya mirip terus tiap bulan. Kamu...',
+        options: [
+          { text: 'Cek ulang tiap angka & format agar akurat dan rapi', scores: { ketelitian: 3, energi: 1 } },
+          { text: 'Usulkan template/sistem otomatis agar lebih efisien', scores: { adaptasi: 3, ketelitian: 1 } },
+          { text: 'Selingi ngobrol santai bareng rekan biar tidak jenuh', scores: { kolaborasi: 2, energi: 2 } },
+          { text: 'Kerjakan dengan ritme santai tapi konsisten sampai selesai', scores: { energi: 2, ketelitian: 1 } }
+        ]
+      }
+    ];
+
+    let quizQuestions = [];
+    let quizIndex = 0;
+    let quizScores = { energi: 0, kolaborasi: 0, ketelitian: 0, adaptasi: 0 };
+    let quizLocked = false;
+
+    const startArea = document.getElementById('psikoStartArea');
+    const playArea = document.getElementById('psikoPlayArea');
+    const resultArea = document.getElementById('psikoResultArea');
+    const resumeBox = document.getElementById('psikoResumeBox');
+
+    function shuffleArr(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function renderResumeButton() {
+      resumeBox.innerHTML = '';
+      try {
+        const saved = JSON.parse(localStorage.getItem(PSIKO_SAVE_KEY) || 'null');
+        if (saved && saved.badgeTitle && saved.scores) {
+          const dateStr = saved.date ? new Date(saved.date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+          const btn = document.createElement('button');
+          btn.className = 'psiko-resume';
+          btn.innerHTML = `📋 Lihat Hasil Terakhir<br><span style="font-size:0.76rem; font-weight:600; color:#6b46c1;">${saved.badgeEmoji || '🔮'} ${saved.badgeTitle}${dateStr ? ' · ' + dateStr : ''}</span>`;
+          btn.onclick = () => showSavedResult(saved);
+          resumeBox.appendChild(btn);
+        }
+      } catch {}
+    }
+    renderResumeButton();
+
+    function startPsikoQuiz() {
+      quizQuestions = shuffleArr(QUESTIONS).map(q => ({
+        q: q.q,
+        options: shuffleArr(q.options)
+      }));
+      quizIndex = 0;
+      quizScores = { energi: 0, kolaborasi: 0, ketelitian: 0, adaptasi: 0 };
+      quizLocked = false;
+
+      startArea.style.display = 'none';
+      resultArea.style.display = 'none';
+      playArea.style.display = 'block';
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      quizLocked = false;
+      const qObj = quizQuestions[quizIndex];
+      const total = quizQuestions.length;
+      document.getElementById('quizCountBadge').textContent = `${quizIndex + 1}/${total}`;
+      document.getElementById('quizQnum').textContent = `Soal ${quizIndex + 1} dari ${total}`;
+      document.getElementById('quizQtext').textContent = qObj.q;
+
+      const pct = Math.round((quizIndex / total) * 100);
+      document.getElementById('quizProgressBar').style.width = pct + '%';
+
+      const optWrap = document.getElementById('quizOptions');
+      optWrap.innerHTML = '';
+      qObj.options.forEach((opt, idx) => {
+        const b = document.createElement('button');
+        b.className = 'quiz-option';
+        b.textContent = `${String.fromCharCode(65 + idx)}. ${opt.text}`;
+        b.onclick = () => selectOption(idx, b);
+        optWrap.appendChild(b);
+      });
+    }
+
+    function selectOption(idx, btnEl) {
+      if (quizLocked) return;
+      quizLocked = true;
+      const opts = document.querySelectorAll('#quizOptions .quiz-option');
+      opts.forEach(b => { b.disabled = true; });
+      btnEl.classList.add('selected');
+
+      const chosen = quizQuestions[quizIndex].options[idx];
+      Object.keys(chosen.scores).forEach(k => {
+        quizScores[k] = (quizScores[k] || 0) + chosen.scores[k];
+      });
+
+      setTimeout(() => {
+        quizIndex++;
+        if (quizIndex >= quizQuestions.length) {
+          finishPsikoQuiz();
+        } else {
+          renderQuestion();
+        }
+      }, 220);
+    }
+
+    function calcMaxScores() {
+      const max = { energi: 0, kolaborasi: 0, ketelitian: 0, adaptasi: 0 };
+      QUESTIONS.forEach(q => {
+        const localMax = { energi: 0, kolaborasi: 0, ketelitian: 0, adaptasi: 0 };
+        q.options.forEach(o => {
+          Object.keys(o.scores).forEach(k => {
+            if (o.scores[k] > localMax[k]) localMax[k] = o.scores[k];
+          });
+        });
+        Object.keys(localMax).forEach(k => { max[k] += localMax[k]; });
+      });
+      return max;
+    }
+
+    function buildResultData(scores) {
+      const maxScores = calcMaxScores();
+      const pct = {};
+      Object.keys(DIMS).forEach(k => {
+        const m = maxScores[k] || 1;
+        pct[k] = Math.min(100, Math.round((scores[k] / m) * 100));
+      });
+
+      // Cari dimensi tertinggi & terendah
+      const sortedKeys = Object.keys(DIMS).sort((a, b) => pct[b] - pct[a]);
+      const topKey = sortedKeys[0];
+      const lowKey = sortedKeys[sortedKeys.length - 1];
+
+      let badgeEmoji, badgeTitle, badgeSub;
+      if (pct[sortedKeys[0]] - pct[sortedKeys[3]] <= 8) {
+        badgeEmoji = '🌟';
+        badgeTitle = 'ASN Serba Bisa BerAKHLAK';
+        badgeSub = 'Skormu seimbang di keempat dimensi! Kamu fleksibel dan bisa diandalkan di banyak situasi kantor.';
+      } else {
+        const map = {
+          energi: {
+            emoji: '🛡️', title: 'Si Tenang Anti-Panik',
+            sub: 'Kamu tangguh menghadapi tekanan, antrean panjang, dan deadline mepet tanpa kehilangan kendali.'
+          },
+          kolaborasi: {
+            emoji: '🤝', title: 'Perekat Tim Kantor',
+            sub: 'Kamu jago menjaga harmoni, mendengarkan rekan, dan membuat kerja bareng terasa lebih ringan.'
+          },
+          ketelitian: {
+            emoji: '📚', title: 'Si Teliti Serba Rapi',
+            sub: 'Detail kecil tidak lolos dari matamu. Kamu diandalkan untuk pekerjaan yang butuh ketepatan tinggi.'
+          },
+          adaptasi: {
+            emoji: '🚀', title: 'Inisiator Cepat Tanggap',
+            sub: 'Kamu cepat menyesuaikan diri dengan perubahan dan berani mencoba cara baru yang lebih efisien.'
+          }
+        };
+        badgeEmoji = map[topKey].emoji;
+        badgeTitle = map[topKey].title;
+        badgeSub = map[topKey].sub;
+      }
+
+      const tips = {
+        energi: 'Latihan tarik napas 3 kali sebelum menghadapi antrean atau rapat tegang; sisihkan 5 menit istirahat singkat tiap 90 menit kerja.',
+        kolaborasi: 'Coba mulai percakapan ringan dengan rekan yang jarang berinteraksi; tawarkan bantuan kecil sebelum diminta.',
+        ketelitian: 'Biasakan checklist singkat sebelum mengumpulkan berkas/laporan; beri jeda 2 menit untuk cek ulang angka penting.',
+        adaptasi: 'Sesekali coba satu alat/cara kerja baru tiap minggu; catat apa yang berhasil dan apa yang perlu disesuaikan.'
+      };
+
+      return {
+        badgeEmoji,
+        badgeTitle,
+        badgeSub,
+        pct,
+        topKey,
+        lowKey,
+        topLabel: DIMS[topKey].label,
+        lowLabel: DIMS[lowKey].label,
+        tip: tips[lowKey],
+        scores,
+        date: new Date().toISOString()
+      };
+    }
+
+    function finishPsikoQuiz() {
+      playArea.style.display = 'none';
+      document.getElementById('quizProgressBar').style.width = '100%';
+      document.getElementById('quizCountBadge').textContent = '12/12';
+
+      const result = buildResultData(quizScores);
+      try { localStorage.setItem(PSIKO_SAVE_KEY, JSON.stringify(result)); } catch {}
+      renderResumeButton();
+      displayResult(result, true);
+    }
+
+    function showSavedResult(saved) {
+      startArea.style.display = 'none';
+      playArea.style.display = 'none';
+      displayResult(saved, false);
+    }
+
+    function displayResult(data, isFresh) {
+      resultArea.style.display = 'block';
+
+      const dimsHtml = Object.keys(DIMS).map(k => {
+        const p = data.pct[k] ?? 0;
+        return `
+          <div class="dim-row">
+            <div class="dim-top">
+              <span class="dim-name">${DIMS[k].label}</span>
+              <span class="dim-score">${p}%</span>
+            </div>
+            <div class="dim-track"><div class="dim-fill" style="width:${p}%;"></div></div>
+          </div>
+        `;
+      }).join('');
+
+      resultArea.innerHTML = `
+        <div class="result-badge-box">
+          <div class="result-badge-emoji">${data.badgeEmoji}</div>
+          <div class="result-badge-title">${data.badgeTitle}</div>
+          <div class="result-badge-sub">${data.badgeSub}</div>
+        </div>
+
+        <div class="dim-list">${dimsHtml}</div>
+
+        <div class="insight-box">
+          <strong>💪 Kekuatan Utamamu</strong>
+          ${data.topLabel} — ini nilai plus yang bisa kamu tularkan ke tim.
+        </div>
+
+        <div class="insight-box">
+          <strong>🌱 Area yang Bisa Diasah</strong>
+          ${data.lowLabel}.<br>${data.tip}
+        </div>
+
+        <div class="insight-box">
+          <strong>🏆 Pesan BerAKHLAK</strong>
+          Profil ini cuma peta awal. Setiap hari kamu tetap bisa melatih tujuh nilai BerAKHLAK lewat pilihan kecil di kantor.
+        </div>
+
+        <div class="result-actions">
+          <button class="action-btn primary" onclick="sharePsikoResult()">📤 Bagikan Hasil</button>
+          <button class="action-btn secondary" onclick="backToPsikoStart()">🔁 Ulang Tes</button>
+        </div>
+      `;
+
+      if (isFresh) {
+        resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function backToPsikoStart() {
+      resultArea.style.display = 'none';
+      playArea.style.display = 'none';
+      startArea.style.display = 'block';
+      document.getElementById('quizCountBadge').textContent = '12 Soal';
+      renderResumeButton();
+    }
+
+    function sharePsikoResult() {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(PSIKO_SAVE_KEY) || 'null'); } catch {}
+      if (!saved) return;
+      const p = saved.pct || {};
+      const text = `🔮 Profil Psikologis Kerja ASN\n\n${saved.badgeEmoji} ${saved.badgeTitle}\n\n⚡ Energi & Stres: ${p.energi ?? 0}%\n🤝 Kolaborasi: ${p.kolaborasi ?? 0}%\n🔍 Ketelitian: ${p.ketelitian ?? 0}%\n🔄 Adaptasi: ${p.adaptasi ?? 0}%\n\nCoba juga di Toolkit ASN!`;
+      if (navigator.share) {
+        navigator.share({ title: 'Profil Psikologis ASN', text }).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(text).then(() => alert('Hasil disalin ke clipboard!')).catch(() => {
+          alert('Bagikan manual:\n\n' + text);
+        });
+      }
+    }
+  </script>
+</body>
+</html>
