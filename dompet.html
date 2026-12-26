@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sehatkah Dompet Anda?</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .dompet-card { background: linear-gradient(180deg, #ffffff 0%, #f0fff4 100%); border-top: 4px solid #38a169; }
+    .dompet-title { font-size: 1.08rem; font-weight: 700; color: #22543d; margin-bottom: 6px; }
+    .dompet-desc { font-size: 0.84rem; color: #718096; margin-bottom: 12px; line-height: 1.55; }
+    .dompet-disclaimer {
+      font-size: 0.74rem; color: #744210; background: #fefcbf;
+      border: 1px solid #f6e05e; border-radius: 10px; padding: 9px 11px;
+      margin-bottom: 14px; line-height: 1.45;
+    }
+    .field-label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 0.85rem; color: #4a5568; }
+    .field-hint { font-size: 0.72rem; color: #a0aec0; margin-bottom: 5px; display: block; }
+    .field-input {
+      width: 100%; padding: 11px 12px; font-size: 0.95rem; border: 2px solid #e2e8f0;
+      border-radius: 8px; background: #f7fafc; margin-bottom: 13px; font-family: inherit;
+    }
+    .field-input:focus { outline: none; border-color: #38a169; background: #fff; }
+
+    .q-block {
+      background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+      padding: 12px; margin-bottom: 12px;
+    }
+    .q-block-title { font-size: 0.88rem; font-weight: 700; color: #2d3748; margin-bottom: 8px; line-height: 1.4; }
+    .q-opt {
+      display: flex; align-items: flex-start; gap: 8px;
+      padding: 8px 10px; border: 1.5px solid #e2e8f0; border-radius: 8px;
+      background: #fff; margin-bottom: 6px; cursor: pointer;
+      font-size: 0.83rem; color: #2d3748; line-height: 1.4;
+    }
+    .q-opt:last-child { margin-bottom: 0; }
+    .q-opt input { margin-top: 2px; accent-color: #38a169; }
+    .q-opt.selected { border-color: #38a169; background: #f0fff4; }
+
+    .dompet-start {
+      width: 100%; padding: 14px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #38a169, #276749); color: #fff;
+      font-weight: 800; font-size: 1.02rem; cursor: pointer;
+      box-shadow: 0 6px 16px rgba(56, 161, 105, 0.35); font-family: inherit;
+      margin-top: 6px;
+    }
+    .dompet-start:active { transform: scale(0.98); }
+    .dompet-resume {
+      width: 100%; margin-bottom: 10px; padding: 12px; border-radius: 12px;
+      border: 2px solid #38a169; background: #f0fff4; color: #22543d;
+      font-weight: 700; font-size: 0.88rem; cursor: pointer; text-align: left;
+      font-family: inherit; line-height: 1.4;
+    }
+    .dompet-resume:active { transform: scale(0.98); }
+
+    .result-badge-box {
+      background: linear-gradient(135deg, #38a169, #22543d); color: #fff;
+      border-radius: 14px; padding: 18px; text-align: center; margin-bottom: 14px;
+    }
+    .result-badge-emoji { font-size: 2.4rem; margin-bottom: 6px; }
+    .result-score-big { font-size: 2rem; font-weight: 800; margin: 4px 0; }
+    .result-badge-title { font-size: 1.15rem; font-weight: 800; margin-bottom: 4px; }
+    .result-badge-sub { font-size: 0.83rem; opacity: 0.93; line-height: 1.5; }
+
+    .dim-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .dim-row { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; }
+    .dim-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 8px; }
+    .dim-name { font-size: 0.84rem; font-weight: 700; color: #2d3748; }
+    .dim-score { font-size: 0.78rem; font-weight: 700; color: #276749; }
+    .dim-track { height: 8px; background: #edf2f7; border-radius: 999px; overflow: hidden; }
+    .dim-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #38a169, #68d391); transition: width 0.4s ease; }
+    .dim-fill.warn { background: linear-gradient(90deg, #dd6b20, #f6ad55); }
+    .dim-fill.bad { background: linear-gradient(90deg, #e53e3e, #fc8181); }
+
+    .insight-box {
+      background: #f0fff4; border-left: 4px solid #38a169; border-radius: 8px;
+      padding: 12px; margin-bottom: 10px; font-size: 0.85rem; color: #22543d; line-height: 1.55;
+    }
+    .insight-box.warn { background: #fffaf0; border-left-color: #dd6b20; color: #7b341e; }
+    .insight-box.danger { background: #fff5f5; border-left-color: #e53e3e; color: #742a2a; }
+    .insight-box strong { display: block; margin-bottom: 3px; }
+
+    .result-actions { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
+    .action-btn {
+      width: 100%; padding: 12px 14px; border-radius: 10px; border: none;
+      font-weight: 700; font-size: 0.92rem; cursor: pointer; font-family: inherit;
+    }
+    .action-btn.primary { background: linear-gradient(135deg, #38a169, #276749); color: #fff; }
+    .action-btn.secondary { background: #f7fafc; border: 2px solid #cbd5e0; color: #4a5568; }
+    .action-btn:active { transform: scale(0.98); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a href="index.html" class="back-btn">← Menu</a>
+      <span class="topbar-title">🩺 Sehatkah Dompet Anda?</span>
+    </div>
+
+    <div class="card dompet-card">
+      <div class="dompet-title">Cek Kesehatan Finansial ASN</div>
+
+      <!-- AREA INPUT -->
+      <div id="dompetStartArea">
+        <div class="dompet-disclaimer">
+          ⚠️ <strong>Catatan:</strong> Ini alat refleksi &amp; edukasi ringan, <strong>bukan nasihat keuangan resmi</strong>. Data hanya tersimpan di HP Anda dan tidak dikirim ke mana-mana.
+        </div>
+
+        <div id="dompetResumeBox"></div>
+
+        <label class="field-label" for="dIncome">1. Penghasilan Bersih Bulanan (Take-home pay)</label>
+        <span class="field-hint">Total gaji + tunjangan yang diterima tiap bulan (angka saja, contoh: 5500000)</span>
+        <input class="field-input" type="number" inputmode="numeric" id="dIncome" placeholder="Contoh: 5500000" min="0">
+
+        <label class="field-label" for="dExpense">2. Pengeluaran Rutin per Bulan</label>
+        <span class="field-hint">Makan, transport, listrik, pulsa, kos/kontrakan, belanja harian, dll</span>
+        <input class="field-input" type="number" inputmode="numeric" id="dExpense" placeholder="Contoh: 2500000" min="0">
+
+        <label class="field-label" for="dDebt">3. Total Cicilan / Utang per Bulan</label>
+        <span class="field-hint">KPR, koperasi, paylater, kartu kredit, pinjaman lain (isi 0 jika tidak ada)</span>
+        <input class="field-input" type="number" inputmode="numeric" id="dDebt" placeholder="Contoh: 1000000" min="0">
+
+        <label class="field-label" for="dSavings">4. Nabung / Investasi per Bulan</label>
+        <span class="field-hint">Tabungan, deposito, emas, reksadana, dll (isi 0 jika belum rutin)</span>
+        <input class="field-input" type="number" inputmode="numeric" id="dSavings" placeholder="Contoh: 500000" min="0">
+
+        <label class="field-label" for="dEmergency">5. Dana Darurat Saat Ini</label>
+        <span class="field-hint">Total tabungan tunai/rekening yang siap dipakai mendadak (bukan aset rumah/mobil)</span>
+        <input class="field-input" type="number" inputmode="numeric" id="dEmergency" placeholder="Contoh: 10000000" min="0">
+
+        <div class="q-block">
+          <div class="q-block-title">A. Gaya Belanja & Flash Sale</div>
+          <label class="q-opt"><input type="radio" name="qHabit1" value="2"> <span>Tenang, beli sesuai kebutuhan &amp; selalu cek budget dulu</span></label>
+          <label class="q-opt"><input type="radio" name="qHabit1" value="1" checked> <span>Kadang tergoda, tapi masih bisa nahan diri</span></label>
+          <label class="q-opt"><input type="radio" name="qHabit1" value="0"> <span>FOMO! Takut kehabisan, checkout dulu pikir belakangan</span></label>
+        </div>
+
+        <div class="q-block">
+          <div class="q-block-title">B. Penggunaan Paylater / Kartu Kredit / Pinjol</div>
+          <label class="q-opt"><input type="radio" name="qHabit2" value="2"> <span>Hindari / tidak pakai sama sekali</span></label>
+          <label class="q-opt"><input type="radio" name="qHabit2" value="1" checked> <span>Dipakai hanya untuk kebutuhan mendesak / bisa dilunasi</span></label>
+          <label class="q-opt"><input type="radio" name="qHabit2" value="0"> <span>Sering dipakai buat jajan/gaya hidup, sering nunggak</span></label>
+        </div>
+
+        <div class="q-block">
+          <div class="q-block-title">C. Kondangan, Arisan, &amp; Traktir Kantor</div>
+          <label class="q-opt"><input type="radio" name="qHabit3" value="2"> <span>Ada pos khusus / sesuai budget &amp; masih tercatat rapi</span></label>
+          <label class="q-opt"><input type="radio" name="qHabit3" value="1" checked> <span>Kadang bikin boncos di tanggal tua, tapi masih terkendali</span></label>
+          <label class="q-opt"><input type="radio" name="qHabit3" value="0"> <span>Rela pakai uang dapur / dana darurat demi gengsi atau arisan</span></label>
+        </div>
+
+        <button class="dompet-start" onclick="hitungDompet()">🩺 CEK KESEHATAN DOMPET</button>
+      </div>
+
+      <!-- AREA HASIL -->
+      <div id="dompetResultArea" style="display:none;"></div>
+    </div>
+
+    <div class="note">🔒 Nominal rupiah tidak akan ikut terbagikan saat kamu menekan tombol bagikan hasil.</div>
+  </div>
+
+  <script>
+    const DOMPET_SAVE_KEY = 'dompetASNLastResult';
+
+    const startArea = document.getElementById('dompetStartArea');
+    const resultArea = document.getElementById('dompetResultArea');
+    const resumeBox = document.getElementById('dompetResumeBox');
+
+    function formatRupiah(num) {
+      return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+    }
+
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    function renderDompetResume() {
+      resumeBox.innerHTML = '';
+      try {
+        const saved = JSON.parse(localStorage.getItem(DOMPET_SAVE_KEY) || 'null');
+        if (saved && saved.title && saved.totalScore !== undefined) {
+          const btn = document.createElement('button');
+          btn.className = 'dompet-resume';
+          btn.innerHTML = `📋 Lihat Hasil Terakhir<br><span style="font-size:0.76rem; font-weight:600; color:#276749;">${saved.emoji || '🩺'} ${saved.title} (${saved.totalScore}/100)</span>`;
+          btn.onclick = () => showSavedDompet(saved);
+          resumeBox.appendChild(btn);
+        }
+      } catch {}
+    }
+    renderDompetResume();
+
+    function hitungDompet() {
+      const income = Number(document.getElementById('dIncome').value) || 0;
+      const expense = Number(document.getElementById('dExpense').value) || 0;
+      const debt = Number(document.getElementById('dDebt').value) || 0;
+      const savings = Number(document.getElementById('dSavings').value) || 0;
+      const emergency = Number(document.getElementById('dEmergency').value) || 0;
+
+      if (income <= 0) {
+        alert('Penghasilan bulanan harus diisi lebih dari 0 ya 😄');
+        return;
+      }
+
+      const h1 = Number(document.querySelector('input[name="qHabit1"]:checked').value);
+      const h2 = Number(document.querySelector('input[name="qHabit2"]:checked').value);
+      const h3 = Number(document.querySelector('input[name="qHabit3"]:checked').value);
+
+      // 1. Dana Darurat (max 25)
+      const monthlyNeed = expense + debt;
+      const monthsCovered = monthlyNeed > 0 ? emergency / monthlyNeed : 0;
+      let p1 = 0;
+      if (monthsCovered >= 6) p1 = 25;
+      else if (monthsCovered >= 3) p1 = 12 + ((monthsCovered - 3) / 3) * 13;
+      else p1 = (monthsCovered / 3) * 12;
+
+      // 2. Rasio Cicilan (max 25)
+      const dti = debt / income;
+      let p2 = 25;
+      if (dti <= 0.1) p2 = 25;
+      else if (dti <= 0.3) p2 = 25 - ((dti - 0.1) / 0.2) * 10;
+      else if (dti <= 0.5) p2 = 15 - ((dti - 0.3) / 0.2) * 15;
+      else p2 = 0;
+
+      // 3. Rasio Tabungan (max 25)
+      const sr = savings / income;
+      let p3 = 0;
+      if (sr >= 0.2) p3 = 25;
+      else if (sr >= 0.1) p3 = 12 + ((sr - 0.1) / 0.1) * 13;
+      else p3 = (sr / 0.1) * 12;
+
+      // 4. Arus Kas & Kebiasaan (max 25)
+      const leftover = income - expense - debt - savings;
+      const cashRatio = leftover / income;
+      let baseCash = 0;
+      if (cashRatio >= 0.2) baseCash = 15;
+      else if (cashRatio >= 0) baseCash = (cashRatio / 0.2) * 15;
+      else baseCash = 0;
+
+      const habitScore = h1 + h2 + h3; // 0..6
+      const habitBonus = (habitScore / 6) * 10; // 0..10
+      const p4 = clamp(baseCash + habitBonus, 0, 25);
+
+      const totalScore = Math.round(clamp(p1 + p2 + p3 + p4, 0, 100));
+
+      let emoji, title, sub;
+      if (totalScore >= 85) {
+        emoji = '💎'; title = 'Dompet Emas Sentosa';
+        sub = 'Sehat jiwa-raga! Pengelolaan keuanganmu rapi, siap menghadapi kejutan & masa pensiun dengan tenang.';
+      } else if (totalScore >= 70) {
+        emoji = '🛡️'; title = 'Dompet Bugar Terkendali';
+        sub = 'Aman terkendali! Tetap jaga napas dan sisihkan porsi lebih untuk dana darurat & investasi.';
+      } else if (totalScore >= 50) {
+        emoji = '🧐'; title = 'Dompet Kurang Tidur';
+        sub = 'Waspada! Cicilan atau gaya hidup mulai menggerogoti. Saatnya rem pengeluaran dan rapikan pos tabungan.';
+      } else {
+        emoji = '🚨'; title = 'Dompet Butuh ICU';
+        sub = 'Gawat darurat finansial! Tarik napas, catat semua pengeluaran, dan prioritaskan pelunasan utang konsumtif.';
+      }
+
+      // Diagnosa & Resep ASN
+      let resep = '';
+      if (p2 < 15) {
+        resep = '💳 <strong>Cicilanmu sudah menclok di atas batas aman (30%).</strong> Rem dulu gaya hidup, hindari gali lubang tutup lubang, dan jangan tambah paylater baru buat jajan/kondangan.';
+      } else if (monthsCovered < 3) {
+        resep = '🛡️ <strong>Dana darurat masih tipis (' + monthsCovered.toFixed(1) + ' bulan).</strong> Sisihkan minimal 10% tiap gajian ke rekening terpisah sebelum tergoda belanja/arisan. Targetkan 3–6 bulan pengeluaran.';
+      } else if (sr < 0.1) {
+        resep = '🌱 <strong>Rasio nabung masih di bawah 10%.</strong> Gaji ASN itu tetap, yang naik biasanya gaya hidup. Mulai otomatis via autodebet atau beli emas digital tiap tanggal gajian.';
+      } else if (h1 + h2 + h3 <= 3) {
+        resep = '🧘 <strong>Kondisi angka lumayan, tapi kebiasaan belanja & paylater rawan FOMO.</strong> Coba aturan tunggu 24 jam sebelum checkout barang non-kebutuhan, dan catat pengeluaran harian.';
+      } else {
+        resep = '🌟 <strong>Mantap! Dompet sehat berAKHLAK.</strong> Pertahankan kebiasaan baik ini dan jadilah contoh buat rekan kantor dalam mengatur gaji ASN.';
+      }
+
+      const resultData = {
+        emoji, title, sub, totalScore,
+        pct: {
+          darurat: Math.round(p1 / 25 * 100),
+          utang: Math.round(p2 / 25 * 100),
+          nabung: Math.round(p3 / 25 * 100),
+          aruskas: Math.round(p4 / 25 * 100)
+        },
+        metrics: {
+          monthsCovered: Number(monthsCovered.toFixed(1)),
+          dtiPct: Math.round(dti * 100),
+          srPct: Math.round(sr * 100),
+          leftover: Math.round(leftover)
+        },
+        resep,
+        date: new Date().toISOString()
+      };
+
+      try { localStorage.setItem(DOMPET_SAVE_KEY, JSON.stringify(resultData)); } catch {}
+      renderDompetResume();
+      displayDompetResult(resultData, true);
+    }
+
+    function showSavedDompet(saved) {
+      startArea.style.display = 'none';
+      displayDompetResult(saved, false);
+    }
+
+    function fillClass(pct) {
+      if (pct >= 70) return '';
+      if (pct >= 40) return 'warn';
+      return 'bad';
+    }
+
+    function displayDompetResult(data, isFresh) {
+      resultArea.style.display = 'block';
+
+      const dims = [
+        { name: '🛡️ Dana Darurat', pct: data.pct.darurat, note: `Setara ${data.metrics.monthsCovered} bulan pengeluaran (ideal 6 bln)` },
+        { name: '⚖️ Kontrol Cicilan/Utang', pct: data.pct.utang, note: `Rasio cicilan ${data.metrics.dtiPct}% dari penghasilan (aman ≤30%)` },
+        { name: '🌱 Kekuatan Menabung', pct: data.pct.nabung, note: `Rasio nabung ${data.metrics.srPct}% per bulan (ideal ≥10–20%)` },
+        { name: '🧘 Arus Kas & Kebiasaan', pct: data.pct.aruskas, note: `Sisa uang bersih ${formatRupiah(data.metrics.leftover)}/bln + poin kebiasaan` }
+      ];
+
+      const dimsHtml = dims.map(d => `
+        <div class="dim-row">
+          <div class="dim-top">
+            <span class="dim-name">${d.name}</span>
+            <span class="dim-score">${d.pct}%</span>
+          </div>
+          <div class="dim-track">
+            <div class="dim-fill ${fillClass(d.pct)}" style="width:${d.pct}%;"></div>
+          </div>
+          <div style="font-size:0.72rem; color:#718096; margin-top:4px;">${d.note}</div>
+        </div>
+      `).join('');
+
+      let resepClass = 'insight-box';
+      if (data.totalScore < 50) resepClass += ' danger';
+      else if (data.totalScore < 70) resepClass += ' warn';
+
+      resultArea.innerHTML = `
+        <div class="result-badge-box">
+          <div class="result-badge-emoji">${data.emoji}</div>
+          <div class="result-score-big">${data.totalScore} / 100</div>
+          <div class="result-badge-title">${data.title}</div>
+          <div class="result-badge-sub">${data.sub}</div>
+        </div>
+
+        <div class="dim-list">${dimsHtml}</div>
+
+        <div class="${resepClass}">
+          <strong>🩺 Resep & Catatan ASN</strong>
+          ${data.resep}
+        </div>
+
+        <div class="insight-box">
+          <strong>💡 Pengingat</strong>
+          Cek ini hanya alat bantu refleksi & edukasi ringan. Untuk perencanaan keuangan serius (pensiun, kredit rumah, investasi), konsultasikan dengan perencana keuangan berizin.
+        </div>
+
+        <div class="result-actions">
+          <button class="action-btn primary" onclick="shareDompetResult()">📤 Bagikan Skor (Tanpa Nominal)</button>
+          <button class="action-btn secondary" onclick="backToDompetStart()">🔁 Hitung Ulang / Ubah Angka</button>
+        </div>
+      `;
+
+      if (isFresh) resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function backToDompetStart() {
+      resultArea.style.display = 'none';
+      startArea.style.display = 'block';
+      renderDompetResume();
+    }
+
+    function shareDompetResult() {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(DOMPET_SAVE_KEY) || 'null'); } catch {}
+      if (!saved) return;
+
+      const text = `🩺 Sehatkah Dompet Anda? (Cek Finansial ASN)\n\nSkor: ${saved.totalScore}/100\n${saved.emoji} ${saved.title}\n\n🛡️ Dana Darurat: ${saved.pct.darurat}%\n⚖️ Kontrol Utang: ${saved.pct.utang}%\n🌱 Menabung: ${saved.pct.nabung}%\n🧘 Arus Kas & Kebiasaan: ${saved.pct.aruskas}%\n\n(Data nominal pribadi tidak ikut dibagikan. Coba cek punyamu di Toolkit ASN!)`;
+
+      if (navigator.share) {
+        navigator.share({ title: 'Sehatkah Dompet Anda?', text }).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(text).then(() => alert('Skor disalin!')).catch(() => {
+          alert('Bagikan manual:\n\n' + text);
+        });
+      }
+    }
+  </script>
+</body>
+</html>
