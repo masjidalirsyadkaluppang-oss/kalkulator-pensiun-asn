@@ -109,27 +109,27 @@
         <div id="dompetResumeBox"></div>
 
         <label class="field-label" for="dIncome">1. Penghasilan Bersih Bulanan (Take-home pay)</label>
-        <span class="field-hint">Total gaji + tunjangan yang diterima tiap bulan (angka saja, contoh: 5500000)</span>
-        <input class="field-input" type="number" inputmode="numeric" id="dIncome" placeholder="Contoh: 5500000" min="0">
+        <span class="field-hint">Total gaji + tunjangan tiap bulan. Ketik angka saja, otomatis pakai titik ribuan (contoh: 5.500.000)</span>
+        <input class="field-input" type="text" inputmode="numeric" autocomplete="off" id="dIncome" placeholder="Contoh: 5.500.000" oninput="formatRibuan(this)">
 
         <label class="field-label" for="dExpense">2. Pengeluaran Rutin per Bulan</label>
         <span class="field-hint">Makan, transport, listrik, pulsa, kos/kontrakan, belanja harian, dll</span>
-        <input class="field-input" type="number" inputmode="numeric" id="dExpense" placeholder="Contoh: 2500000" min="0">
+        <input class="field-input" type="text" inputmode="numeric" autocomplete="off" id="dExpense" placeholder="Contoh: 2.500.000" oninput="formatRibuan(this)">
 
         <label class="field-label" for="dDebt">3. Total Cicilan / Utang per Bulan</label>
         <span class="field-hint">KPR, koperasi, paylater, kartu kredit, pinjaman lain (isi 0 jika tidak ada)</span>
-        <input class="field-input" type="number" inputmode="numeric" id="dDebt" placeholder="Contoh: 1000000" min="0">
+        <input class="field-input" type="text" inputmode="numeric" autocomplete="off" id="dDebt" placeholder="Contoh: 1.000.000" oninput="formatRibuan(this)">
 
         <label class="field-label" for="dSavings">4. Nabung / Investasi per Bulan</label>
         <span class="field-hint">Tabungan, deposito, emas, reksadana, dll (isi 0 jika belum rutin)</span>
-        <input class="field-input" type="number" inputmode="numeric" id="dSavings" placeholder="Contoh: 500000" min="0">
+        <input class="field-input" type="text" inputmode="numeric" autocomplete="off" id="dSavings" placeholder="Contoh: 500.000" oninput="formatRibuan(this)">
 
         <label class="field-label" for="dEmergency">5. Dana Darurat Saat Ini</label>
         <span class="field-hint">Total tabungan tunai/rekening yang siap dipakai mendadak (bukan aset rumah/mobil)</span>
-        <input class="field-input" type="number" inputmode="numeric" id="dEmergency" placeholder="Contoh: 10000000" min="0">
+        <input class="field-input" type="text" inputmode="numeric" autocomplete="off" id="dEmergency" placeholder="Contoh: 10.000.000" oninput="formatRibuan(this)">
 
         <div class="q-block">
-          <div class="q-block-title">A. Gaya Belanja & Flash Sale</div>
+          <div class="q-block-title">A. Gaya Belanja &amp; Flash Sale</div>
           <label class="q-opt"><input type="radio" name="qHabit1" value="2"> <span>Tenang, beli sesuai kebutuhan &amp; selalu cek budget dulu</span></label>
           <label class="q-opt"><input type="radio" name="qHabit1" value="1" checked> <span>Kadang tergoda, tapi masih bisa nahan diri</span></label>
           <label class="q-opt"><input type="radio" name="qHabit1" value="0"> <span>FOMO! Takut kehabisan, checkout dulu pikir belakangan</span></label>
@@ -166,6 +166,23 @@
     const resultArea = document.getElementById('dompetResultArea');
     const resumeBox = document.getElementById('dompetResumeBox');
 
+    /* ====== FORMAT RIBUAN OTOMATIS ====== */
+    function formatRibuan(el) {
+      let raw = el.value.replace(/\D/g, '');
+      // Batasi maksimal 15 digit biar aman
+      raw = raw.slice(0, 15);
+      // Hapus nol di depan (kecuali angka 0 tunggal)
+      if (raw.length > 1) raw = raw.replace(/^0+/, '');
+      el.value = raw ? Number(raw).toLocaleString('id-ID') : '';
+    }
+
+    function parseRibuan(id) {
+      const el = document.getElementById(id);
+      if (!el) return 0;
+      const raw = el.value.replace(/\D/g, '');
+      return Number(raw) || 0;
+    }
+
     function formatRupiah(num) {
       return 'Rp ' + Math.round(num).toLocaleString('id-ID');
     }
@@ -173,6 +190,25 @@
     function clamp(val, min, max) {
       return Math.max(min, Math.min(max, val));
     }
+
+    // Highlight pilihan radio yang aktif
+    function initRadioHighlight() {
+      document.querySelectorAll('.q-opt input[type="radio"]').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const groupName = inp.name;
+          document.querySelectorAll(`input[name="${groupName}"]`).forEach(r => {
+            const parent = r.closest('.q-opt');
+            if (parent) parent.classList.toggle('selected', r.checked);
+          });
+        });
+      });
+      // Set awal
+      document.querySelectorAll('input[type="radio"]:checked').forEach(r => {
+        const parent = r.closest('.q-opt');
+        if (parent) parent.classList.add('selected');
+      });
+    }
+    initRadioHighlight();
 
     function renderDompetResume() {
       resumeBox.innerHTML = '';
@@ -190,11 +226,11 @@
     renderDompetResume();
 
     function hitungDompet() {
-      const income = Number(document.getElementById('dIncome').value) || 0;
-      const expense = Number(document.getElementById('dExpense').value) || 0;
-      const debt = Number(document.getElementById('dDebt').value) || 0;
-      const savings = Number(document.getElementById('dSavings').value) || 0;
-      const emergency = Number(document.getElementById('dEmergency').value) || 0;
+      const income = parseRibuan('dIncome');
+      const expense = parseRibuan('dExpense');
+      const debt = parseRibuan('dDebt');
+      const savings = parseRibuan('dSavings');
+      const emergency = parseRibuan('dEmergency');
 
       if (income <= 0) {
         alert('Penghasilan bulanan harus diisi lebih dari 0 ya 😄');
