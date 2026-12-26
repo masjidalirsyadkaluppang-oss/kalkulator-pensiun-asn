@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kalkulator Pensiun ASN & Cuaca Kerja</title>
+  <title>Kalkulator Pensiun ASN, Cuaca & Quote</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -137,6 +137,52 @@
       opacity: 0.9;
     }
 
+    /* Quote Card */
+    .quote-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f4f6ff 100%);
+      border-left: 5px solid #667eea;
+    }
+    .quote-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .quote-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #2d3748;
+    }
+    .quote-date {
+      font-size: 0.75rem;
+      color: #718096;
+      background: #edf2f7;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .quote-badge {
+      display: inline-block;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: #5a67d8;
+      background: #eef2ff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .quote-text {
+      font-size: 1rem;
+      line-height: 1.55;
+      color: #2d3748;
+      font-style: italic;
+      margin-bottom: 14px;
+      min-height: 52px;
+    }
+    .quote-actions { display: flex; gap: 8px; }
+
     /* Weather section */
     .weather-header {
       display: flex;
@@ -218,14 +264,8 @@
       padding: 12px;
       background: #fafbff;
     }
-    .day-row.weekend {
-      background: #fffaf0;
-      border-color: #fbd38d;
-    }
-    .day-row.holiday {
-      background: #faf5ff;
-      border-color: #d6bcfa;
-    }
+    .day-row.weekend { background: #fffaf0; border-color: #fbd38d; }
+    .day-row.holiday { background: #faf5ff; border-color: #d6bcfa; }
     .day-top {
       display: flex;
       justify-content: space-between;
@@ -278,8 +318,23 @@
 </head>
 <body>
   <div class="container">
-    <h1>🧮 Kalkulator Pensiun ASN</h1>
+    <h1>🧮 Toolkit ASN: Pensiun, Cuaca & Quote</h1>
 
+    <!-- KARTU QUOTE HARIAN -->
+    <div class="card quote-card">
+      <div class="quote-top">
+        <div class="quote-title">💬 Quote ASN Hari Ini</div>
+        <div class="quote-date" id="quoteDate">—</div>
+      </div>
+      <div class="quote-badge" id="quoteBadge">✨ BerAKHLAK</div>
+      <div class="quote-text" id="quoteText">Memuat quote...</div>
+      <div class="quote-actions">
+        <button class="btn-small" onclick="nextQuote()">🔄 Ganti Quote</button>
+        <button class="btn-small primary" onclick="shareQuote()">📋 Salin / Bagikan</button>
+      </div>
+    </div>
+
+    <!-- KARTU PENSIUN -->
     <div class="card">
       <label for="lahir">Tanggal Lahir</label>
       <input type="date" id="lahir" max="2100-01-01">
@@ -332,7 +387,7 @@
       </div>
     </div>
 
-    <!-- Kartu Cuaca -->
+    <!-- KARTU CUACA -->
     <div class="card">
       <div class="weather-header">
         <div class="weather-title">🌤️ Cuaca 7 Hari ke Depan</div>
@@ -355,11 +410,88 @@
 
     <div class="note">
       ⚠️ Kalkulator pensiun adalah <strong>perkiraan</strong> berdasarkan BUP. Ketentuan resmi bisa berbeda — konfirmasi ke bagian kepegawaian.<br>
-      🌦️ Data cuaca dari Open-Meteo. Hari libur/cuti bersama mengikuti kalender nasional (bisa diperbarui).
+      🌦️ Data cuaca dari Open-Meteo. Hari libur/cuti bersama mengikuti kalender nasional.
     </div>
   </div>
 
   <script>
+    /* ================= QUOTE HARIAN ASN / BerAKHLAK ================= */
+    const QUOTES = [
+      { tag: '🤝 Berorientasi Pelayanan', text: 'Kerja ASN bukan sekadar absen pagi dan pulang sore, tapi memastikan warga pulang dengan senyum dan urusan beres.' },
+      { tag: '🛡️ Akuntabel', text: 'Integritas diuji bukan saat ada yang mengawasi, tapi saat hanya Anda dan kata hati yang tahu.' },
+      { tag: '🚀 Kompeten', text: 'Belajar satu hal baru hari ini lebih baik daripada mengulang alasan "tahun lalu juga begitu".' },
+      { tag: '🤝 Harmonis', text: 'Kantor nyaman bukan karena tidak ada masalah, tapi karena semua mau saling mendengar.' },
+      { tag: '🇮🇩 Loyal', text: 'Setia pada institusi berarti menjaga nama baiknya bahkan saat tidak ada yang meminta.' },
+      { tag: '🔄 Adaptif', text: 'Perubahan sistem kadang melelahkan, tapi ASN tangguh selalu sempat menyesuaikan diri.' },
+      { tag: '🤲 Kolaboratif', text: 'Kalau mau cepat, jalan sendiri. Kalau mau tuntas dan bertahan, kerja bareng tim.' },
+      { tag: '☕ Motivasi Kerja', text: 'Minggu kerja masih panjang, kopi bisa habis, tapi semangat pelayanan jangan sampai ikut habis.' },
+      { tag: '😅 Humor Kantor', text: 'Hari Senin adalah hari baik untuk bilang "Saya siap kerja" sambil minum air putih dulu.' },
+      { tag: '☔ Pengingat', text: 'Payung boleh tertinggal, tapi niat baik melayani warga jangan sampai ketinggalan.' },
+      { tag: '⏳ Perjalanan Karier', text: 'Pensiun masih lama bukan alasan bermalas-malasan; toh setiap hari kerja ada pahala dan pengalaman.' },
+      { tag: '💼 Dedikasi', text: 'Gaji ASN memang tetap di tanggal tua, tapi kontribusi nyata ke masyarakat itu bonus abadi.' },
+      { tag: '✨ Inisiatif', text: 'Jangan tunggu disuruh atasan untuk peduli; inisiatif kecil hari ini bisa menghemat antrean panjang warga.' },
+      { tag: '📋 Rapat', text: 'Rapat boleh panjang, tapi solusi harus tetap jalan. Jangan pulang rapat cuma bawa catatan tanpa tindak lanjut.' },
+      { tag: '🔍 Ketelitian', text: 'Pekerjaan administratif memang detail, tapi ketelitian hari ini mencegah masalah besar besok.' },
+      { tag: '😊 Pelayanan', text: 'Senyum ke warga itu gratis, tapi dampaknya bisa membuat layanan terasa jauh lebih ramah.' },
+      { tag: '🌱 Istirahat', text: 'Kalau lelah, istirahat sebentar—bukan menyerah. Besok masih ada berkas yang menunggu diselesaikan rapi.' },
+      { tag: '🏆 BerAKHLAK', text: 'Berorientasi Pelayanan, Akuntabel, Kompeten, Harmonis, Loyal, Adaptif, Kolaboratif. Tujuh kata, satu kebiasaan harian.' },
+      { tag: '🎉 Jumat', text: 'Jumat berkah! Selesaikan yang tersisa dengan rapi, biar akhir pekan tenang tanpa bayang-bayang tumpukan tugas.' },
+      { tag: '🏖️ Libur', text: 'Libur itu hak, tapi dedikasi adalah pilihan. Nikmati istirahat, balik lagi dengan energi penuh!' },
+      { tag: '💪 Kolaborasi', text: 'Kadang yang membuat proyek lancar bukan aturan baru, melainkan komunikasi antar divisi yang lebih hangat.' },
+      { tag: '❤️ Ikhlas', text: 'Setiap warga yang dilayani dengan ikhlas adalah jejak kebaikan yang tidak akan hilang.' },
+      { tag: '🌙 Rehat', text: 'Hari ini mungkin melelahkan, tapi istirahat malam nanti terasa lebih tenang kalau kerja hari ini jujur dan tuntas.' },
+      { tag: '🤝 Berbagi', text: 'Jangan pelit berbagi ilmu ke rekan baru—bisa jadi tangan mereka kelak meringankan beban tim.' },
+      { tag: '🍿 Humor Kantor', text: 'Dunia kerja ASN kadang penuh drama layaknya sinetron, tapi kita tetap harus profesional dan jaga kesehatan mental.' },
+      { tag: '⏳ Pensiun', text: 'Mau cepat pensiun? Jangan cuma hitung tanggal, tapi buat setiap tahunnya layak dikenang dengan prestasi kecil.' },
+      { tag: '☕ Semangat', text: 'Target bulanan bisa bikin pusing, tapi diselesaikan sedikit demi sedikit sambil ngopi pagi, jauh lebih ringan.' },
+      { tag: '🌟 Pelayanan', text: 'Warga bahagia, hati tenang, pulang kerja tidak bawa beban. Itu standar sukses hari ini.' },
+      { tag: '👀 Kesehatan', text: 'Jangan lupa istirahat sejenak dari layar! Lihat jauh ke luar jendela, regangkan badan, lalu lanjut lagi.' }
+    ];
+
+    let currentQuoteIndex = 0;
+
+    function getDailyQuoteIndex() {
+      const now = new Date();
+      const start = new Date(now.getFullYear(), 0, 0);
+      const diff = now - start;
+      const oneDay = 1000 * 60 * 60 * 24;
+      const dayOfYear = Math.floor(diff / oneDay);
+      return (dayOfYear + now.getFullYear()) % QUOTES.length;
+    }
+
+    function renderQuote(idx) {
+      currentQuoteIndex = idx;
+      const q = QUOTES[idx];
+      document.getElementById('quoteText').textContent = `"${q.text}"`;
+      document.getElementById('quoteBadge').textContent = q.tag;
+      const now = new Date();
+      document.getElementById('quoteDate').textContent = now.toLocaleDateString('id-ID', {
+        weekday: 'long', day: 'numeric', month: 'short', year: 'numeric'
+      });
+    }
+
+    function nextQuote() {
+      const nextIdx = (currentQuoteIndex + 1 + Math.floor(Math.random() * (QUOTES.length - 1))) % QUOTES.length;
+      renderQuote(nextIdx === currentQuoteIndex ? (currentQuoteIndex + 1) % QUOTES.length : nextIdx);
+    }
+
+    function shareQuote() {
+      const q = QUOTES[currentQuoteIndex];
+      const text = `💬 Quote ASN Hari Ini (${q.tag})\n\n"${q.text}"\n\n— Toolkit ASN`;
+      if (navigator.share) {
+        navigator.share({ title: 'Quote ASN Harian', text }).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(text).then(() => {
+          alert('Quote berhasil disalin!');
+        }).catch(() => {
+          alert('Salin manual:\n\n' + text);
+        });
+      }
+    }
+
+    // Init quote harian otomatis
+    renderQuote(getDailyQuoteIndex());
+
     /* ================= KALKULATOR PENSIUN ================= */
     const STORAGE_KEY = 'kalkulatorPensiunASN';
     const lahirEl = document.getElementById('lahir');
@@ -493,7 +625,6 @@
     const citySearch = document.getElementById('citySearch');
     const cityInput = document.getElementById('cityInput');
 
-    /* Daftar hari libur nasional & cuti bersama (sesuai kalender screenshot + umum) */
     const HARI_LIBUR = {
       '2026-12-24': 'Cuti Bersama Natal',
       '2026-12-25': 'Hari Raya Natal',
@@ -586,13 +717,6 @@
       return { icon, desc, gear, fun };
     }
 
-    function getDateStr(dateObj) {
-      const y = dateObj.getFullYear();
-      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-      const d = String(dateObj.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
     async function fetchWeather(lat, lon, label) {
       setStatus('Memuat ramalan cuaca...');
       weatherList.innerHTML = '';
@@ -613,7 +737,7 @@
           const dateObj = new Date(dateStr + 'T00:00:00');
           const dayName = dateObj.toLocaleDateString('id-ID', { weekday: 'long' });
           const shortDate = dateObj.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
-          const dayIdx = dateObj.getDay(); // 0 Minggu, 6 Sabtu
+          const dayIdx = dateObj.getDay();
           const isWeekend = dayIdx === 0 || dayIdx === 6;
           const holidayName = HARI_LIBUR[dateStr] || null;
           const isHoliday = Boolean(holidayName);
