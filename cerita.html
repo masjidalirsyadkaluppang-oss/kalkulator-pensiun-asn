@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cerita Pilihan ASN</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .story-card { background: linear-gradient(180deg, #ffffff 0%, #f0fff4 100%); border-top: 4px solid #38a169; }
+    .story-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px; gap: 8px; flex-wrap: wrap;
+    }
+    .story-title { font-size: 1.08rem; font-weight: 700; color: #22543d; }
+    .story-stats { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .story-pill {
+      font-size: 0.73rem; font-weight: 700; background: #c6f6d5; color: #22543d;
+      padding: 4px 9px; border-radius: 999px; white-space: nowrap;
+    }
+    .story-pill.time { background: #bee3f8; color: #2a4365; }
+    .story-pill.chapter { background: #fefcbf; color: #744210; }
+
+    .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .theme-btn {
+      border: 2px solid #e2e8f0; background: #fff; border-radius: 12px;
+      padding: 12px 10px; text-align: left; cursor: pointer;
+      transition: all 0.2s; font-family: inherit;
+    }
+    .theme-btn:active { transform: scale(0.97); border-color: #38a169; background: #f0fff4; }
+    .theme-emoji { font-size: 1.6rem; margin-bottom: 6px; display: block; }
+    .theme-name { font-size: 0.88rem; font-weight: 700; color: #2d3748; margin-bottom: 4px; line-height: 1.25; }
+    .theme-desc { font-size: 0.72rem; color: #718096; line-height: 1.35; }
+    .resume-btn {
+      width: 100%; margin-bottom: 12px; padding: 13px; border-radius: 12px;
+      border: 2px solid #38a169; background: #c6f6d5; color: #22543d;
+      font-weight: 700; font-size: 0.92rem; cursor: pointer; text-align: left;
+      font-family: inherit;
+    }
+    .resume-btn:active { transform: scale(0.98); }
+
+    .story-box { display: none; }
+    .story-box.show { display: block; animation: popIn 0.25s ease; }
+    .clue-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;
+      font-size: 0.72rem; color: #4a5568;
+    }
+    .clue-tag {
+      background: #e6fffa; color: #234e52; border: 1px solid #81e6d9;
+      padding: 3px 8px; border-radius: 999px; font-weight: 600;
+    }
+    .story-scene {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 16px; margin-bottom: 12px;
+    }
+    .story-emoji-big { font-size: 2.5rem; text-align: center; margin-bottom: 10px; }
+    .story-text { font-size: 0.94rem; line-height: 1.65; color: #2d3748; }
+    .choice-list { display: flex; flex-direction: column; gap: 10px; }
+    .choice-btn {
+      width: 100%; text-align: left; padding: 13px 14px; border-radius: 10px;
+      border: 2px solid #cbd5e0; background: #fff; color: #2d3748;
+      font-size: 0.9rem; font-weight: 600; line-height: 1.45; cursor: pointer;
+      transition: all 0.15s; font-family: inherit;
+    }
+    .choice-btn:active { transform: scale(0.98); border-color: #38a169; background: #f0fff4; }
+    .story-ending {
+      background: #fefcbf; border: 2px dashed #d69e2e; border-radius: 12px;
+      padding: 16px; text-align: center; margin-bottom: 12px;
+    }
+    .ending-title { font-size: 1.15rem; font-weight: 800; color: #744210; margin-bottom: 8px; }
+    .ending-text { font-size: 0.92rem; color: #744210; line-height: 1.6; margin-bottom: 10px; }
+    .ending-moral {
+      font-size: 0.8rem; color: #975a16; font-style: italic;
+      background: rgba(255,255,255,0.55); padding: 8px 10px;
+      border-radius: 8px; margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a href="index.html" class="back-btn">← Menu</a>
+      <span class="topbar-title">🎮 Cerita Pilihan ASN</span>
+    </div>
+
+    <div class="card story-card">
+      <div class="story-header">
+        <div class="story-title">Pilih Tema Ceritamu</div>
+        <div class="story-stats" id="storyStats" style="display:none;">
+          <span class="story-pill chapter" id="storyChapter">Babak 1/4</span>
+          <span class="story-pill" id="storyScore">⭐ 0</span>
+          <span class="story-pill time" id="storyTime">⏳ 100</span>
+        </div>
+      </div>
+
+      <div id="themeSelector">
+        <div id="resumeBox"></div>
+        <div class="theme-grid" id="themeGrid"></div>
+      </div>
+
+      <div class="story-box" id="storyBox">
+        <div id="storyClueBar" class="clue-bar"></div>
+        <div id="storyContent"></div>
+      </div>
+    </div>
+
+    <div class="note">💡 Cerita interaktif dengan banyak babak & ending. Progress otomatis tersimpan di HP Anda.</div>
+  </div>
+
+  <script>
+    const STORY_SAVE_KEY = 'ceritaASNSaveV2';
+
+    const STORIES = {
+      misteri: {
+        emoji: '🕵️',
+        title: 'Misteri Berkas Hilang',
+        desc: '4 babak investigasi kantor: berkas rapat raib 5 menit sebelum dimulai!',
+        start: 'm1',
+        totalChapter: 4,
+        nodes: {
+          m1: {
+            chapter: 1,
+            emoji: '📄💨',
+            text: 'Lima menit sebelum rapat pimpinan, berkas laporan anggaran yang sudah ditandatangani hilang dari meja Anda! Ruangan mulai sepi, AC terasa lebih dingin dari biasanya, dan jantung Anda berdebar kencang.\n\nDi lorong, Anda melihat Doni (rekan sebelah) berjalan cepat sambil membawa map merah muda. Pak Satpam sedang mengecek pagar, Bu Sari mendorong troli kebersihan.',
+            choices: [
+              { text: '🔍 Geledah meja sendiri & mesin fotokopi terdekat', next: 'm2', score: 10, time: -5, clue: '🖨️ Log Printer' },
+              { text: '🧹 Tanya Bu Sari & Pak Satpam siapa yang lewat', next: 'm3', score: 10, time: -5, clue: '🧹 Kesaksian Bu Sari' },
+              { text: '😠 Langsung kejar dan tuduh Doni bawa map merah muda', next: 'm_c1', score: -15, time: -10, clue: '😠 Konflik Doni' }
+            ]
+          },
+          m2: {
+            chapter: 1,
+            emoji: '🖨️📎',
+            text: 'Di sekitar mesin fotokopi ada sobekan kecil map merah muda dan kertas draf laporan bertanggal kemarin. Anda ingat tadi pagi Doni memang fotokopi di sini, tapi dia bilang itu dokumen kegiatan rutin.\n\nMesin fotokopi masih hangat, tanda baru dipakai belum lama.',
+            choices: [
+              { text: '📹 Minta izin Pak Satpam cek rekaman CCTV lorong', next: 'm4', score: 15, time: -10, clue: '📹 Rekaman CCTV' },
+              { text: '🤨 Konfrontasi Doni langsung di mejanya', next: 'm_c2', score: -5, time: -5 },
+              { text: '🗄️ Cek laci arsip & rak dokumen tua', next: 'm5', score: 10, time: -5, clue: '🗄️ Map Merah Muda' }
+            ]
+          },
+          m3: {
+            chapter: 1,
+            emoji: '🧹💧',
+            text: 'Bu Sari bilang tadi melihat tumpukan kertas jatuh dekat dispenser saat lantai baru dipel. Sementara Pak Satpam ingat Pak Kabag sempat mampir ke ruang fotokopi membawa map merah muda karena mau menyalin laporan untuk rapat.\n\nDi lantai dekat dispenser, ada rembesan air dan sudut kertas yang kelihatan lembab.',
+            choices: [
+              { text: '🤝 Bantu Bu Sari pel lantai & selamatkan kertas basah', next: 'm5', score: 15, time: -10, clue: '💧 Berkas Basah' },
+              { text: '🏃 Ambil kertas saja tanpa bilang terima kasih', next: 'm_c3', score: -10, time: -5 },
+              { text: '👮 Gali info tambahan dari Pak Satpam soal jam kejadian', next: 'm4', score: 10, time: -5, clue: '👮 Info Satpam' }
+            ]
+          },
+          m_c1: {
+            chapter: 1,
+            emoji: '😡📢',
+            text: 'Doni kaget dituduh di depan lorong! Dia membuka map merah mudanya—isinya hanya foto kegiatan lomba 17-an. Wajah Doni merah, beberapa staf mulai melihat ke arah keributan.\n\nSituasi jadi panas. Anda sadar tadi bicara terlalu cepat tanpa bukti.',
+            choices: [
+              { text: '🙏 Tarik napas, minta maaf ke Doni & ajak cari bareng', next: 'm2', score: 10, time: -10 },
+              { text: '😤 Bertahan dan bilang "Ah, siapa tahu cuma sandiwara"', next: 'm_bad1', score: -20, time: -10 }
+            ]
+          },
+          m_c2: {
+            chapter: 1,
+            emoji: '😳📁',
+            text: 'Doni kaget, lalu memutar ingatan: "Tadi sih saya fotokopi draf lama, setelah itu Pak Kabag minta map merah muda kosong buat bundel laporan rapat."\n\nDia juga ingat Pak Kabag buru-buru keluar bawa dua map mirip.',
+            choices: [
+              { text: '🤝 Ajak Doni cek ruang Kabag bareng', next: 'm6', score: 10, time: -5, clue: '🚪 Petunjuk Ruang Kabag' },
+              { text: '😑 Tetap curiga dan periksa tas Doni sendiri', next: 'm_bad1', score: -20, time: -5 }
+            ]
+          },
+          m4: {
+            chapter: 2,
+            emoji: '📹🔎',
+            text: 'Dari rekaman CCTV terlihat jelas: saat Bu Sari membuka pintu ruang fotokopi, angin dari AC mendorong tumpukan kertas di meja samping—dan map merah muda terbang ke arah ruang Kabag. Pak Kabag kebetulan lewat, mengira itu map miliknya, lalu membawanya masuk.\n\nWaktu tinggal 3 menit sebelum rapat dimulai!',
+            choices: [
+              { text: '🚪 Cepat cek ruang Kabag & laci arsipnya', next: 'm6', score: 15, time: -5, clue: '🚪 Petunjuk Ruang Kabag' },
+              { text: '📞 Telepon panik pimpinan tanpa bukti lengkap', next: 'm_bad2', score: -20, time: -10 },
+              { text: '🗄️ Cari map cadangan di lemari arsip dulu', next: 'm5', score: 5, time: -5 }
+            ]
+          },
+          m5: {
+            chapter: 2,
+            emoji: '🗄️🔑',
+            text: 'Di rak arsip Anda menemukan map merah muda berisi draf laporan keuangan—tapi sudutnya basah kena rembesan dispenser tadi. Di lemari arsip utama ada dokumen asli yang sudah ditandatangani? Sayangnya laci terkunci, dan kuncinya biasa dipegang Pak Kabag.\n\nBu Sari menawarkan diri membantu mengeringkan draf dengan tisu.',
+            choices: [
+              { text: '🤝 Terima bantuan Bu Sari & cari Pak Kabag buat kunci lemari', next: 'm6', score: 15, time: -5, clue: '🔑 Kunci Lemari' },
+              { text: '🔥 Coba keringkan kertas basah pakai setrika ruang pantry', next: 'm_c4', score: -5, time: -10 }
+            ]
+          },
+          m_c3: {
+            chapter: 2,
+            emoji: '🗑️📄',
+            text: 'Bu Sari cemberut melihat Anda pergi tanpa pamit. Tapi di tempat sampah dekat dispenser, mata Anda menangkap sobekan map merah muda dan sudut kertas bertuliskan "LAPORAN ANGGARAN".\n\nSementara di lorong, Pak Satpam masih mengecek pagar.',
+            choices: [
+              { text: '🙏 Kembali minta maaf ke Bu Sari & cek fotokopi bareng', next: 'm2', score: 10, time: -10 },
+              { text: '🤐 Abaikan Bu Sari, lanjut cari sendiri', next: 'm_bad3', score: -10, time: -5 }
+            ]
+          },
+          m_c4: {
+            chapter: 2,
+            emoji: '🔥😱',
+            text: 'Kertas basah malah gosong di setrika! Asap kecil mengepul dan bau hangus langsung tercium ke seluruh ruangan. Dua rekan berlari ke pantry mengira ada kebakaran.\n\nSekarang semua orang tahu Anda sedang bermasalah dengan berkas rapat.',
+            choices: [
+              { text: '😅 Akui terus terang sambil minta bantuan cari draf cadangan', next: 'm6', score: 5, time: -10, clue: '🔥 Kertas Gosong' },
+              { text: '🤫 Sembunyikan kertas gosong di laci & pura-pura tidak tahu', next: 'm_bad2', score: -20, time: -10 }
+            ]
+          },
+          m6: {
+            chapter: 3,
+            emoji: '🚪⏳',
+            text: 'Anda tiba di depan ruang Kabag. Beliau baru keluar membawa dua map merah muda—ternyata memang salah ambil map saat buru-buru tadi! Pak Kabag tampak panik mencari pemilik map satunya.\n\nWaktu tinggal 2 menit. Rapat pimpinan sudah memanggil-manggil nama Anda dari ruang rapat.',
+            choices: [
+              { text: '🗣️ Jelaskan baik-baik, ambil map asli & tawarkan draf cadangan', next: 'm7', score: 20, time: -5 },
+              { text: '✋ Rebut map dari tangan Pak Kabag sambil kesal', next: 'm_bad2', score: -25, time: -5 },
+              { text: '😶 Biarkan saja & pakai draf yang basah/lecek', next: 'm7b', score: 5, time: 0 }
+            ]
+          },
+          m7: {
+            chapter: 4,
+            emoji: '🚪📑',
+            text: 'Anda masuk ruang rapat tepat waktu dengan map asli utuh! Tapi saat dibuka di depan pimpinan, ternyata satu lampiran tabel tertukar dengan dokumen kegiatan Doni (mungkin waktu fotokopi tadi tertukar di baki printer).\n\nPimpinan menatap tajam. Doni duduk di sudut ruangan, siap membantu kalau diminta.',
+            choices: [
+              { text: '🤝 Minta bantuan Doni kroscek cepat di meja samping', next: 'm_end_best', score: 25, time: -5 },
+              { text: '😬 Masuk nekat dan jawab tabel asal-asalan', next: 'm_end_ok', score: 5, time: -5 }
+            ]
+          },
+          m7b: {
+            chapter: 4,
+            emoji: '📄💧',
+            text: 'Anda memilih draf lecek dengan sudut basah dan tulisan coretan spidol. Rapat dimulai, pimpinan mengernyit melihat kondisi kertas.\n\n"Lho, ini kenapa laporannya basah dan ada coretan?" tanya beliau di depan semua peserta rapat.',
+            choices: [
+              { text: '😊 Jujur ceritakan kronologinya dengan santai & lucu', next: 'm_end_ok', score: 20, time: -5 },
+              { text: '😤 Salahkan angin, AC, dan Bu Sari di depan forum', next: 'm_end_bad', score: -5, time: -5 }
+            ]
+          },
+          m_end_best: {
+            ending: true,
+            title: '🌟 Ending Emas: Pahlawan Anti Panik',
+            text: 'Doni langsung menemukan lampiran yang tertukar di baki printer. Dalam 40 detik, laporan lengkap tersaji rapi! Pimpinan mengangguk kagum: "Cepat, teliti, dan timnya solid." Anda pulang kerja dengan langkah ringan dan traktiran es teh dari Doni.',
+            moral: 'Tenang, teliti, dan kolaboratif jauh lebih ampuh daripada panik dan saling tuduh.'
+          },
+          m_end_ok: {
+            ending: true,
+            title: '✅ Ending Profesional: Jujur & Tuntas',
+            text: 'Data sedikit belepotan dan ada salah sebut angka, tapi kejujuran Anda menyelamatkan suasana. Pimpinan meminta perbaikan setelah rapat, dan tim menghargai keterbukaan Anda. Tidak sempurna, tapi bertanggung jawab.',
+            moral: 'Akuntabel berarti berani mengakui kekurangan dan segera memperbaikinya.'
+          },
+          m_end_bad: {
+            ending: true,
+            title: '😅 Ending Kacau: Drama Salah Alamat',
+            text: 'Bu Sari ikut dipanggil atasan karena disalahkan di depan forum. Setelah dicek ulang, ternyata masalahnya murni karena berkas sendiri yang tercecer. Anda harus minta maaf dua kali dan traktir Bu Sari gorengan seminggu.',
+            moral: 'Jangan lempar tanggung jawab saat berada di bawah tekanan.'
+          },
+          m_bad1: {
+            ending: true,
+            title: '😅 Ending Memalukan: Salah Tuduh Doni',
+            text: 'Berkas ternyata terselip di tumpukan laporan Anda sendiri. Doni kecewa berat karena dituduh di depan banyak orang. Satu ruangan heboh, dan Anda jadi bahan gosip kantin sampai minggu depan.',
+            moral: 'Harmonis itu penting—jangan ambil kesimpulan saat panik.'
+          },
+          m_bad2: {
+            ending: true,
+            title: '💀 Ending Horor: Inspektorat Memanggil',
+            text: 'Entah karena kertas gosong, salah tuduh, atau bertindak kasar ke atasan—kronologi berantakan sampai ke meja Inspektorat. Anda dipanggil klarifikasi dengan keringat dingin. Untung ini cuma game 😅',
+            moral: 'Akuntabel & Loyal: kendalikan emosi dan jaga prosedur meski terdesak.'
+          },
+          m_bad3: {
+            ending: true,
+            title: '😐 Ending Biasa: Kurang Etika',
+            text: 'Berkas akhirnya ketemu dan rapat jalan, tapi Bu Sari cemberut seharian karena merasa tidak dihargai setelah membantu. Suasana kantor terasa canggung hingga besok pagi.',
+            moral: 'Sekecil ucapan terima kasih bisa menjaga harmoni di kantor.'
+          }
+        }
+      },
+
+      dinas: {
+        emoji: '🌧️',
+        title: 'Dinas Luar Kota',
+        desc: '4 babak perjalanan penuh rintangan: bus mogok, hujan deras, surat dinas harus sampai!',
+        start: 'd1',
+        totalChapter: 4,
+        nodes: {
+          d1: {
+            chapter: 1,
+            emoji: '🚌🌧️',
+            text: 'Anda ditugaskan mengantar surat dinas penting ke kecamatan pelosok, dua jam dari kota. Di tengah jalan, bus mogok di dekat terminal tua dan hujan deras turun tiba-tiba!\n\nPenumpang mulai mengeluh. Seorang sopir menggaruk kepala, tukang ojek payung menawarkan jasa, dan di warung dekat terminal ada sinyal HP lumayan kuat.',
+            choices: [
+              { text: '☕ Tunggu bus berikutnya sambil ngopi di warung & cek jadwal', next: 'd2', score: 5, time: -10, clue: '☕ Info Warung' },
+              { text: '🛵 Sewa ojek payung nekat tembus hujan', next: 'd3', score: -5, time: -5, clue: '🛵 Ojek Payung' },
+              { text: '💪 Bantu dorong bus bareng penumpang lain', next: 'd4', score: 15, time: -15, clue: '💪 Sopir Berterima Kasih' }
+            ]
+          },
+          d2: {
+            chapter: 1,
+            emoji: '🚌👵',
+            text: 'Bus berikutnya datang penuh sesak! Seorang nenek membawa keranjang besar berdiri terhuyung-huyung dekat pintu. Di sudut lain, anak sekolah berseragam basah kuyup memegang tas yang meneteskan air.\n\nKursi Anda satu-satunya yang kosong di dekat jendela.',
+            choices: [
+              { text: '🪑 Beri kursi ke nenek & bantu pegang keranjangnya', next: 'd5', score: 20, time: -5, clue: '👵 Ibu Camat' },
+              { text: '😴 Pura-pura tidur biar tidak disuruh berdiri', next: 'd_bad1', score: -15, time: 0 },
+              { text: '🎒 Ajak anak sekolah duduk bergantian & bantu keringkan tas', next: 'd5b', score: 15, time: -5, clue: '🎒 Anak Sekolah' }
+            ]
+          },
+          d3: {
+            chapter: 2,
+            emoji: '🛵💦',
+            text: 'Ojek payung melaju kencang menembus hujan. Di tikungan licin berlumpur, ban belakang selip! Tas berisi surat dinas terlempar sedikit dan hampir masuk selokan.\n\nTukang ojek panik, sementara hujan makin deras dan jalanan mulai tergenang.',
+            choices: [
+              { text: '🛡️ Selamatkan tas surat dulu, badan basah tak masalah', next: 'd6', score: 20, time: -5, clue: '🛡️ Surat Selamat' },
+              { text: '😤 Marah-marah minta ganti rugi ke tukang ojek', next: 'd_bad2', score: -10, time: -10 },
+              { text: '💵 Bayar lebih & minta jalan pelan lewat jalur aman', next: 'd6b', score: 10, time: -10, clue: '🗺️ Jalur Aman' }
+            ]
+          },
+          d4: {
+            chapter: 2,
+            emoji: '🚌💨',
+            text: 'Bus akhirnya menyala! Supir berterima kasih dan menawarkan jalur tikus bebas macet menuju kecamatan—tapi bus ini tua dan rawan mogok lagi. Sementara angkot modern lewat di seberang jalan dengan tarif dua kali lipat.',
+            choices: [
+              { text: '😊 Terima tawaran supir & ngobrol santai sepanjang jalan', next: 'd6', score: 15, time: -5, clue: '🗺️ Jalur Tikus' },
+              { text: '🚐 Pindah ke angkot modern yang lebih cepat', next: 'd3', score: 5, time: -10 },
+              { text: '📱 Minta nomor HP supir buat jaga-jaga kalau mogok lagi', next: 'd6b', score: 10, time: -5, clue: '📱 Kontak Sopir' }
+            ]
+          },
+          d5: {
+            chapter: 2,
+            emoji: '👵🍵',
+            text: 'Nenek itu ternyata Ibu Camat yang sedang pulang belanja! Dia bercerita jalan utama menuju kecamatan longsor ringan dan harus lewat jembatan bambu. Dia juga menawarkan teh hangat dari termosnya.',
+            choices: [
+              { text: '🏠 Bantu nenek turun & antar sampai rumah dinas camat', next: 'd7', score: 20, time: -10, clue: '🏠 Rumah Dinas Camat' },
+              { text: '🚶 Turun duluan di depan kecamatan biar cepat', next: 'd7b', score: 5, time: -5 }
+            ]
+          },
+          d5b: {
+            chapter: 2,
+            emoji: '🎒🗺️',
+            text: 'Anak sekolah itu ternyata anak salah satu staf kecamatan! Dia memberi tahu ada rapat mendadak jam 10 dan jalan alternatif lewat pasar yang lebih aman dari longsor. Dia juga meminjamkan jas hujan cadangan di tasnya.',
+            choices: [
+              { text: '🗺️ Ikuti petunjuk & titip salam ke bapaknya', next: 'd7', score: 15, time: -5, clue: '🗺️ Jalur Pasar' },
+              { text: '🙄 Acuhkan info, tetap tunggu jalan utama dibuka', next: 'd7b', score: 0, time: -15 }
+            ]
+          },
+          d6: {
+            chapter: 3,
+            emoji: '🌧️🧥',
+            text: 'Perjalanan tersisa melewati jalan berlumpur. Surat dalam tas rawan basah kena cipratan lumpur dan air hujan. Anda lihat tukang ojek/supir punya jas hujan cadangan, tapi harganya agak mahal.',
+            choices: [
+              { text: '🧥 Bungkus tas pakai jas hujan & plastik, bayar wajar', next: 'd7', score: 15, time: -5, clue: '🧥 Tas Kedap Air' },
+              { text: '🏎️ Ngebut biar cepat sampai, surat basah sedikit tak apa', next: 'd_bad2', score: -10, time: -5 }
+            ]
+          },
+          d6b: {
+            chapter: 3,
+            emoji: '🛣️🌊',
+            text: 'Jalur alternatif lebih lengang tapi ada genangan cukup dalam. Anda bisa menyeberang pelan-pelan atau ikut rombongan warga yang membawa gerobak melewati jembatan bambu.',
+            choices: [
+              { text: '🤝 Ikut rombongan warga & bantu dorong gerobak', next: 'd7', score: 15, time: -10, clue: '🌉 Jembatan Bambu' },
+              { text: '💦 Terjang genangan sendiri, yang penting cepat', next: 'd_bad2', score: -5, time: -5 }
+            ]
+          },
+          d7: {
+            chapter: 4,
+            emoji: '🏢⏳',
+            text: 'Anda tiba di kecamatan 5 menit sebelum rapat! Surat basah sedikit di sudut, tapi masih terbaca. Masalahnya: loket pelayanan sedang kewalahan melayani antrean warga yang mengeluh sistem offline.\n\nSeorang petugas muda tampak kewalahan sendirian.',
+            choices: [
+              { text: '🤝 Bantu petugas loket dulu 5 menit, baru serahkan surat', next: 'd8', score: 20, time: -5 },
+              { text: '📄 Serahkan langsung ke ruang camat & minta tanda terima', next: 'd8b', score: 10, time: -5 },
+              { text: '📱 Foto surat pakai HP karena takut dimarahi basah', next: 'd_bad3', score: -15, time: -5 }
+            ]
+          },
+          d7b: {
+            chapter: 4,
+            emoji: '🚶‍♂️☔',
+            text: 'Anda berjalan kaki di bawah hujan tanpa pelindung. Sampai di kecamatan, badan basah kuyup dan surat lembab. Petugas satpam menggeleng: "Lho, kok basah begini, Pak?"',
+            choices: [
+              { text: '😊 Minta izin mengeringkan surat & serahkan dengan jujur', next: 'd8b', score: 10, time: -5 },
+              { text: '😠 Bilang bus dan jalannya yang bermasalah', next: 'd_bad3', score: -10, time: 0 }
+            ]
+          },
+          d8: {
+            chapter: 4,
+            emoji: '🤝🏢',
+            text: 'Anda membantu mengarahkan antrean warga dan menenangkan suasana loket. Camat yang melihat dari pintu ruangannya terkesan! Beliau langsung menerima surat dan memuji dedikasi Anda.',
+            choices: [
+              { text: '😊 Perkenalkan diri & serahkan surat dengan sopan', next: 'd_end_best', score: 25, time: 0 },
+              { text: '🏃 Langsung minta tanda terima lalu pamit buru-buru', next: 'd_end_ok', score: 10, time: 0 }
+            ]
+          },
+          d8b: {
+            chapter: 4,
+            emoji: '📑🧑‍💼',
+            text: 'Staf camat menerima surat, tapi bilang: "Format surat edaran baru wajib distempel basah oleh camat langsung, tidak bisa digital." Camat sedang rapat internal 10 menit lagi.',
+            choices: [
+              { text: '⏳ Tunggu 10 menit untuk stempel basah & selesaikan tuntas', next: 'd_end_best', score: 20, time: -10 },
+              { text: '🤷 Titip stempel ke staf & langsung pulang', next: 'd_end_ok', score: 5, time: 0 }
+            ]
+          },
+          d_end_best: {
+            ending: true,
+            title: '🌟 Ending Emas: Duta Pelayanan Kecamatan',
+            text: 'Surat diterima lengkap, stempel basah beres, dan camat mengapresiasi inisiatif Anda membantu loket! Anda pulang dengan oleh-oleh khas kecamatan dan cerita seru buat tim kantor.',
+            moral: 'Berorientasi Pelayanan & Kolaboratif: tugas administratif bisa jadi ajang menunjukkan dedikasi.'
+          },
+          d_end_ok: {
+            ending: true,
+            title: '✅ Ending Baik: Surat Sampai, Tugas Beres',
+            text: 'Tugas selesai, meski dengan baju lembab dan perjalanan melelahkan. Staf kecamatan mengucapkan terima kasih. Anda pulang menjelang magrib sambil menghela napas lega.',
+            moral: 'Kompeten berarti tetap menuntaskan tugas meski kondisi tidak ideal.'
+          },
+          d_bad1: {
+            ending: true,
+            title: '😅 Ending Memalukan: Tidur Palsu Depan Ibu Camat',
+            text: 'Saat membuka mata, nenek itu sedang menatap tajam—beliau ternyata pengawas dari provinsi yang menyamar! Anda cuma bisa senyum kecut sambil buru-buru berdiri sepanjang jalan.',
+            moral: 'Harmonis dimulai dari empati kecil terhadap sesama di sekitar kita.'
+          },
+          d_bad2: {
+            ending: true,
+            title: '💥 Ending Ribet: Celaka di Jalan',
+            text: 'Entah karena marah-marah, ngebut, atau menerjang banjir—surat basah kuyup, ban bocor, dan Anda telat satu jam. Camat sudah rapat dan Anda harus menjelaskan panjang lebar.',
+            moral: 'Kendalikan emosi dan persiapkan risiko saat perjalanan dinas.'
+          },
+          d_bad3: {
+            ending: true,
+            title: '💀 Ending Horor: Surat Edaran Palsu',
+            text: 'Karena malas mengurus stempel basah atau mengeluh ke petugas, surat dianggap tidak sah! Anda dipanggil atasan dan diminta klarifikasi tertulis. Duh!',
+            moral: 'Loyal & Akuntabel: ikuti prosedur resmi, jangan ambil jalan pintas.'
+          }
+        }
+      },
+
+      digital: {
+        emoji: '🚀',
+        title: 'Misi Digitalisasi',
+        desc: '4 babak drama kantor: bujuk senior anti-teknologi pakai Excel, hadapi krisis data!',
+        start: 'g1',
+        totalChapter: 4,
+        nodes: {
+          g1: {
+            chapter: 1,
+            emoji: '💻📋',
+            text: 'Anda punya ide mengganti buku absen & rekap manual dengan Google Sheets. Tapi Pak Budi (senior yang dihormati) bersikeras: "Kertas itu lebih berkah dan anti ribet!"\n\nBeberapa staf muda tertarik, tapi takut melawan Pak Budi. Atasan memberi lampu hijau asal "jangan sampai ricuh".',
+            choices: [
+              { text: '☕ Ajak Pak Budi ngopi dulu & dengarkan alasannya', next: 'g2', score: 15, time: -5, clue: '☕ Curhat Pak Budi' },
+              { text: '📜 Suruh wajib ikut pelatihan pakai surat perintah', next: 'g_bad1', score: -15, time: 0 },
+              { text: '🤫 Diam-diam pakai sistem baru tanpa bilang siapa-siapa', next: 'g3', score: 0, time: -5 }
+            ]
+          },
+          g2: {
+            chapter: 1,
+            emoji: '👨‍💻👴',
+            text: 'Ternyata Pak Budi takut salah klik dan malu bertanya ke junior. Dia juga khawatir data hilang saat listrik mati, dan pernah trauma file Excel-nya rusak bertahun-tahun lalu.\n\nSambil menyeruput kopi, dia mulai melunak: "Boleh sih dicoba, tapi jangan sampai saya kelihatan bodoh."',
+            choices: [
+              { text: '📘 Buatkan panduan 1 halaman bergambar & ajari pelan-pelan', next: 'g4', score: 25, time: -10, clue: '📘 Panduan Bergambar' },
+              { text: '😏 Bilang "Gampang kok Pak, masa gitu aja gak bisa?"', next: 'g_bad2', score: -15, time: -5 },
+              { text: '☁️ Janji backup data di cloud & minta izin latihan bareng', next: 'g4b', score: 20, time: -5, clue: '☁️ Jaminan Cloud' }
+            ]
+          },
+          g3: {
+            chapter: 2,
+            emoji: '📊😵',
+            text: 'Sistem diam-diam berjalan 2 hari, tapi saat rekap akhir bulan semua bingung: ada data ganda, salah input, dan beberapa baris terhapus karena dua orang mengedit bersamaan!\n\nPak Budi menyadari ada yang aneh karena angka buku manual dan sistem tidak cocok.',
+            choices: [
+              { text: '🤝 Tarik napas, minta maaf & bantu migrasi data bareng tim', next: 'g5', score: 15, time: -15, clue: '🛠️ Migrasi Data' },
+              { text: '📡 Salahkan koneksi internet kantor yang lemot', next: 'g_bad3', score: -15, time: -5 },
+              { text: '🌙 Coba perbaiki sendiri lembur tanpa bilang siapa-siapa', next: 'g5b', score: 5, time: -15 }
+            ]
+          },
+          g4: {
+            chapter: 2,
+            emoji: '🖱️😅',
+            text: 'Pak Budi berhasil input 1 baris di Google Sheets! Wajahnya campur bangga dan panik. Tapi tiba-tiba lampu kantor berkedip dan padam 3 detik—komputer mati mendadak!\n\nPak Budi langsung panik: "Nah kan! Data saya hilang!"',
+            choices: [
+              { text: '💡 Tunjukkan fitur autosave & data tersimpan di cloud', next: 'g6', score: 20, time: -5, clue: '💡 Autosave' },
+              { text: '😰 Ikut panik dan bilang "Ya udah Pak, balik ke kertas aja"', next: 'g_end_ok', score: -5, time: 0 }
+            ]
+          },
+          g4b: {
+            chapter: 2,
+            emoji: '☁️⚡',
+            text: 'Saat latihan bareng, listrik padam 3 detik! Komputer mati, tapi karena Anda sudah menyiapkan autosave cloud dan pelajaran sebelumnya, data Pak Budi ternyata aman.\n\nPak Budi terkejut sekaligus kagum: "Wah, bisa aman ya?"',
+            choices: [
+              { text: '😊 Jelaskan cara kerja cloud dengan bahasa sederhana', next: 'g6', score: 20, time: -5, clue: '☁️ Cloud Terbukti' },
+              { text: '😎 Pamer istilah teknis rumit biar kelihatan pintar', next: 'g_bad2', score: -10, time: -5 }
+            ]
+          },
+          g5: {
+            chapter: 3,
+            emoji: '🧹📊',
+            text: 'Anda mengumpulkan tim, mengakui kesalahan diam-diam tadi, lalu membagi tugas membersihkan 300 baris data ganda. Atasan minta laporan selesai jam 3 sore.\n\nPak Budi melihat kekacauan ini dan menawarkan pengalaman manualnya untuk verifikasi.',
+            choices: [
+              { text: '🤝 Terima bantuan Pak Budi sebagai verifikator senior & bagi tugas', next: 'g6', score: 20, time: -10, clue: '🤝 Verifikator Senior' },
+              { text: '💪 Kerjakan sendiri sampai pusing biar tidak merepotkan siapa-siapa', next: 'g_end_ok', score: 5, time: -15 }
+            ]
+          },
+          g5b: {
+            chapter: 3,
+            emoji: '🌙💻',
+            text: 'Lembur sendirian, mata mulai berkunang-kunang. Jam 2 pagi baru setengah data dibersihkan! Paginya Anda tampak seperti zombie, dan rekan-rekan bertanya-tanya.',
+            choices: [
+              { text: '🙏 Akhirnya minta bantuan tim & Pak Budi', next: 'g6', score: 15, time: -10, clue: '🤝 Bantuan Tim' },
+              { text: '😤 Tetap sok kuat dan kerjakan sendiri', next: 'g_bad3', score: -10, time: -10 }
+            ]
+          },
+          g6: {
+            chapter: 4,
+            emoji: '📽️😱',
+            text: 'Hari presentasi di depan Kepala Dinas! Sistem sudah rapi, tapi saat ditampilkan di proyektor, ketahuan rumus total rekap salah karena salah tanda koma—angkanya jadi Rp 1 miliar lebih!\n\nKepala Dinas terkejut, ruangan hening.',
+            choices: [
+              { text: '🛠️ Akui kesalahan teknis & perbaiki langsung di layar dengan tenang', next: 'g7', score: 20, time: -5 },
+              { text: '🤨 Salahkan staf lain yang kemarin bikin rumus', next: 'g_bad3', score: -20, time: -5 },
+              { text: '⏸️ Batalkan presentasi & minta perpanjangan waktu 30 menit', next: 'g7b', score: 5, time: -15 }
+            ]
+          },
+          g7: {
+            chapter: 4,
+            emoji: '✅👏',
+            text: 'Anda memperbaiki rumus dalam 3 menit dengan tangan tenang. Ternyata Pak Budi tiba-tiba angkat bicara: "Saya sudah cek manual angka ini semalam, memang betul setelah diperbaiki!"\n\nSemua tepuk tangan! Kepala Dinas tersenyum lebar.',
+            choices: [
+              { text: '🙌 Beri apresiasi ke Pak Budi di depan forum', next: 'g_end_best', score: 25, time: 0 },
+              { text: '😌 Terima pujian sendiri sambil senyum', next: 'g_end_ok', score: 5, time: 0 }
+            ]
+          },
+          g7b: {
+            chapter: 4,
+            emoji: '⏳🤝',
+            text: 'Kepala Dinas tersenyum dan memberi waktu 30 menit. Pak Budi langsung berdiri membantu mengecek rumus pakai pengalaman manualnya, sementara anak-anak muda membenahi sheet.',
+            choices: [
+              { text: '🤝 Kolaborasi bareng Pak Budi & tim sampai beres', next: 'g_end_best', score: 20, time: -5 },
+              { text: '😬 Coba sendiri aja biar cepat', next: 'g_end_ok', score: 5, time: -10 }
+            ]
+          },
+          g_end_best: {
+            ending: true,
+            title: '🌟 Ending Emas: Jembatan Digital BerAKHLAK',
+            text: 'Pak Budi akhirnya jago pakai Google Sheets! Rekap bulanan selesai 10 menit, dia bahkan mengajari rekan lain sambil tersenyum bangga. Kepala Dinas menjadikan proyek ini percontohan digitalisasi kantor.',
+            moral: 'Kolaboratif & Harmonis: teknologi hanyalah alat; yang utama cara menghargai rekan kerja.'
+          },
+          g_end_ok: {
+            ending: true,
+            title: '✅ Ending Baik: Sistem Jalan, Meski Drama',
+            text: 'Setelah drama rumus dan lembur, sistem akhirnya berjalan. Tidak semua lancar, tapi setidaknya rekap manual mulai ditinggalkan dan tim belajar banyak dari kekacauan ini.',
+            moral: 'Adaptif berarti berani mencoba, mengakui salah, dan memperbaiki bersama.'
+          },
+          g_bad1: {
+            ending: true,
+            title: '😬 Ending Canggung: Perang Dingin Meja Sebelah',
+            text: 'Sistem terpasang, tapi Pak Budi ngambek seminggu penuh dan tak mau menerima bantuan Anda. Suasana meja sebelah jadi beku, dan rekan-rekan lain ikut serba salah.',
+            moral: 'Perubahan butuh pendekatan manusiawi, bukan paksaan.'
+          },
+          g_bad2: {
+            ending: true,
+            title: '💀 Ending Kacau: Kantor Chaos',
+            text: 'Karena meremehkan perasaan Pak Budi, dia menolak total dan menyebarkan cerita bahwa sistem baru bikin ribet. Data tetap kacau, atasan ikut turun tangan, dan Anda jadi tersangka utama.',
+            moral: 'Kompeten bukan berarti sombong; hargai pengalaman senior.'
+          },
+          g_bad3: {
+            ending: true,
+            title: '💥 Ending Panik: Salah Salahkan',
+            text: 'Semua orang marah karena disalahkan. Rapat evaluasi jadi ricuh, dan sistem digitalisasi ditunda setahun penuh! Anda belajar keras bahwa menyalahkan orang lain tidak pernah menyelesaikan rumus yang salah.',
+            moral: 'Akuntabel & Kolaboratif: fokus pada solusi, bukan mencari kambing hitam.'
+          }
+        }
+      },
+
+      kantin: {
+        emoji: '🍜',
+        title: 'Arisan & Gosip Kantin',
+        desc: '4 babak drama sosial: gosip mutasi heboh, dompet tertinggal, amplop arisan raib!',
+        start: 'k1',
+        totalChapter: 4,
+        nodes: {
+          k1: {
+            chapter: 1,
+            emoji: '🍽️🗣️',
+            text: 'Jam makan siang, kantin ramai. Bu Ratna (ratu gosip kantor) sedang bercerita heboh: "Denger-denger Pak Andi mau dimutasi gara-gara proyek!" Beberapa rekan ikut menyimak penuh semangat.\n\nDi sudut lain, Rina (staf muda) tampak kebingungan mencari dompetnya—ternyata ketinggalan di rumah, padahal makanannya sudah terhidang.',
+            choices: [
+              { text: '💳 Talangi makan siang Rina dulu', next: 'k2', score: 15, time: -5, clue: '💳 Talangan Rina' },
+              { text: '👂 Ikut nimbrung gosip biar dianggap seru', next: 'k_bad1', score: -10, time: -5 },
+              { text: '💡 Ajak Rina & teman-teman diskusi ide loket cepat pelayanan', next: 'k3', score: 20, time: -5, clue: '💡 Ide Loket Cepat' }
+            ]
+          },
+          k2: {
+            chapter: 1,
+            emoji: '🧋😳',
+            text: 'Rina berjanji ganti uang besok. Besoknya dia lupa bawa uang, tapi malah traktir semua orang es teh di kantin untuk merayakan ulang tahunnya! Ada yang mulai nyinyir pelan-pelan.',
+            choices: [
+              { text: '🤫 Ingatkan baik-baik secara pribadi', next: 'k4', score: 15, time: -5 },
+              { text: '📱 Sindir dia di grup WhatsApp kantor', next: 'k_bad2', score: -15, time: -5 },
+              { text: '🤷 Biarkan saja, anggap sedekah ulang tahun', next: 'k4b', score: 5, time: 0 }
+            ]
+          },
+          k3: {
+            chapter: 1,
+            emoji: '📝💡',
+            text: 'Obrolan makan siang berubah jadi serius membahas antrean loket yang lambat. Tapi Bu Ratna menyambung: "Ide bagus, tapi nanti dikira sok pintar sama Pak Andi! Ingat, dia lagi panas isu mutasi."\n\nBeberapa teman ragu-ragu, tapi Rina mendukung Anda.',
+            choices: [
+              { text: '📝 Tetap tulis usulan resmi & kumpulkan tanda tangan dukungan', next: 'k5', score: 20, time: -10, clue: '📝 Usulan Resmi' },
+              { text: '😬 Mundur karena takut dibilang sok pintar', next: 'k_end_ok', score: -5, time: 0 }
+            ]
+          },
+          k4: {
+            chapter: 2,
+            emoji: '🤫🤝',
+            text: 'Anda menegur Rina baik-baik di pantry. Dia malu setengah mati, minta maaf, dan besoknya langsung membayar utangnya plus membawakan Anda sebungkus gorengan.\n\nTapi Bu Ratna melihat kejadian itu dari jauh dan mulai mengarang cerita baru.',
+            choices: [
+              { text: '🗣️ Ajak Bu Ratna ngobrol santai biar tidak salah paham', next: 'k6', score: 15, time: -5, clue: '🤝 Dialog Santai' },
+              { text: '🙄 Biarkan saja Bu Ratna bicara apa saja', next: 'k6b', score: 0, time: 0 }
+            ]
+          },
+          k4b: {
+            chapter: 2,
+            emoji: '🍵💬',
+            text: 'Anda memilih diam. Tapi Bu Ratna malah menyebar cerita bahwa Rina "pelit bayar utang tapi sok traktir es teh". Rina dengar dan menangis di pantry!\n\nBeberapa rekan mulai memihak, kantin jadi tidak nyaman.',
+            choices: [
+              { text: '🤝 Tenangkan Rina & jelaskan fakta ke Bu Ratna baik-baik', next: 'k6', score: 20, time: -10, clue: '🤝 Klarifikasi Santun' },
+              { text: '😤 Ikut marahin Bu Ratna di depan kantin', next: 'k_bad3', score: -15, time: -5 }
+            ]
+          },
+          k_bad1: {
+            chapter: 2,
+            emoji: '🗣️😱',
+            text: 'Bu Ratna makin semangat, cerita makin liar sampai menyinggung keluarga Pak Andi. Tiba-tiba... Pak Andi lewat tepat di belakang Anda sambil membawa nampan makan siang!\n\nBeliau berhenti melangkah, menatap tajam.',
+            choices: [
+              { text: '😅 Cepat alihkan topik & minta maaf dengan sopan', next: 'k4', score: 5, time: -5 },
+              { text: '🏃 Kikuk dan kabur ke meja sendiri', next: 'k_bad3', score: -15, time: -5 }
+            ]
+          },
+          k_bad2: {
+            chapter: 2,
+            emoji: '📱💥',
+            text: 'Pesan sindiran di grup WhatsApp kantor langsung memicu perang argumen! Rina malu berat, rekan-rekan terbelah dua kubu. Atasan sampai ikut turun tangan karena grup jadi ricuh.',
+            choices: [
+              { text: '🙏 Hapus pesan & minta maaf terbuka di grup', next: 'k6', score: 10, time: -10 },
+              { text: '😤 Keluar dari grup & bersikap dingin', next: 'k_bad3', score: -20, time: 0 }
+            ]
+          },
+          k5: {
+            chapter: 3,
+            emoji: '📊👔',
+            text: 'Rapat evaluasi pelayanan dimulai! Usulan loket cepat Anda dibahas. Tapi salah satu pejabat menyeletuk: "Ini kan cuma ide anak baru, mana pengalaman? Jangan-jangan cuma bikin ribet."\n\nPak Andi (yang katanya mau dimutasi) duduk di kursi pimpinan rapat, menatap Anda penasaran.',
+            choices: [
+              { text: '📈 Tunjukkan data antrean & simulasi 5 menit dengan percaya diri', next: 'k7', score: 20, time: -10 },
+              { text: '😶 Diam & mengalah saja', next: 'k_end_ok', score: 0, time: 0 }
+            ]
+          },
+          k6: {
+            chapter: 3,
+            emoji: '🧘‍♀️🕊️',
+            text: 'Anda duduk bareng Bu Ratna dan Rina di kantin sambil ngopi. Bu Ratna akhirnya mengaku salah paham dan malu. Untuk menebusnya, dia mengusulkan Rina jadi bendahara arisan bulan ini.\n\nRina setuju, suasana cair. Tapi Bu Ratna masih suka berceloteh tentang isu mutasi Pak Andi.',
+            choices: [
+              { text: '💰 Dukung Rina & bantu catat iuran arisan dengan rapi', next: 'k7', score: 15, time: -5, clue: '💰 Bendahara Arisan' },
+              { text: '🍜 Biarkan mereka bereskan sendiri, lanjut makan', next: 'k7b', score: 5, time: 0 }
+            ]
+          },
+          k6b: {
+            chapter: 3,
+            emoji: '🤷🍜',
+            text: 'Bu Ratna makin bebas bergosip. Suasana kantin terasa canggung, Rina mulai menarik diri dan makan di meja sendiri. Anda merasa kurang nyaman tapi tidak tahu harus bagaimana.',
+            choices: [
+              { text: '🙏 Ajak Rina makan bareng & dengerin ceritanya', next: 'k7b', score: 10, time: -5 },
+              { text: '😶 Biarkan saja, yang penting kerjaan beres', next: 'k7b', score: 0, time: 0 }
+            ]
+          },
+          k7: {
+            chapter: 4,
+            emoji: '✉️😱',
+            text: 'Saat acara arisan bulanan berlangsung di ruang rapat kecil, amplop besar berisi uang iuran tiba-tiba hilang dari meja! Semua saling curiga, Bu Ratna langsung berbisik: "Jangan-jangan..."\n\nRina tampak pucat karena dia bendahara.',
+            choices: [
+              { text: '📱 Tenang, cek video singkat yang tadi tak sengaja terekam di HP Anda', next: 'k8', score: 20, time: -5, clue: '📱 Video Tak Sengaja' },
+              { text: '👉 Langsung tuduh Bu Ratna karena dia paling suka gosip', next: 'k_bad3', score: -20, time: -5 }
+            ]
+          },
+          k7b: {
+            chapter: 4,
+            emoji: '🎁🤔',
+            text: 'Arisan berjalan biasa sampai amplop utama akan diundi. Tiba-tiba amplop besar itu tidak ada di meja! Semua panik, ada yang mulai saling menatap curiga.\n\nAnda ingat tadi amplop itu sempat dekat jendela yang anginnya kencang.',
+            choices: [
+              { text: '🔎 Ajak semua cek sekitar jendela & kolong meja dengan tenang', next: 'k8', score: 20, time: -5, clue: '🔎 Pencarian Tenang' },
+              { text: '😠 Bilang panitia arisan tidak profesional', next: 'k_bad3', score: -15, time: -5 }
+            ]
+          },
+          k8: {
+            chapter: 4,
+            emoji: '🎉📄',
+            text: 'Ternyata amplop terselip di buku kas Rina karena tertiup angin jendela! Video di HP Anda atau pencarian tenang membuktikannya. Semua menghela napas lega, Bu Ratna berterima kasih dan malu.',
+            choices: [
+              { text: '🌟 Jadikan momen ini untuk mengingatkan transparansi & saling percaya', next: 'k_end_best', score: 25, time: 0 },
+              { text: '😄 Cuma senyum lalu lanjut makan gorengan', next: 'k_end_ok', score: 10, time: 0 }
+            ]
+          },
+          k_end_best: {
+            ending: true,
+            title: '🌟 Ending Emas: Pemimpin Informal yang Asik & Bijak',
+            text: 'Suasana kantin berubah hangat! Bu Ratna mengurangi gosipnya (sedikit), Rina dipercaya jadi bendahara, dan usulan loket cepat Anda diterima Pak Andi. Kantin jadi tempat lahirnya ide brilian, bukan gosip.',
+            moral: 'Kolaboratif & Harmonis bisa dimulai dari obrolan makan siang yang saling menghargai.'
+          },
+          k_end_ok: {
+            ending: true,
+            title: '✅ Ending Baik: Kantin Kembali Damai',
+            text: 'Amplop ketemu, semua lega, dan arisan berjalan lancar. Tidak ada perubahan besar, tapi setidaknya kantor tidak ricuh minggu ini dan gorengan tetap hangat.',
+            moral: 'Menjaga ketenangan itu sudah bentuk kontribusi nyata.'
+          },
+          k_bad1: {
+            ending: true,
+            title: '🗣️ Ending Kurang Enak: Bumbu Gosip',
+            text: 'Isu gosip makin liar dan melebar ke mana-mana. Atasan kebetulan lewat dan menegur kalian soal etika bicara di kantor. Kantin jadi sepi selama seminggu.',
+            moral: 'Loyal berarti menjaga nama baik kantor, termasuk saat ngobrol santai.'
+          },
+          k_bad2: {
+            ending: true,
+            title: '🤦 Ending Drama: Perang di Grup WA',
+            text: 'Grup WhatsApp kantor langsung heboh! Padahal masalahnya cuma es teh dan uang 20 ribu. Atasan turun tangan, dan Anda diingatkan soal etika digital.',
+            moral: 'Selesaikan masalah kecil secara langsung dan pribadi.'
+          },
+          k_bad3: {
+            ending: true,
+            title: '💥 Ending Kacau: Salah Tuduh Berantai',
+            text: 'Karena menuduh sembarangan, suasana arisan pecah! Padahal amplopnya cuma terselip. Sekarang satu kantor saling curiga, dan Anda jadi pusat drama bulan ini.',
+            moral: 'Tenang dan cari bukti dulu sebelum menuduh.'
+          }
+        }
+      }
+    };
+
+    let currentStoryKey = null;
+    let currentStoryNode = null;
+    let storyScore = 0;
+    let storyTime = 100;
+    let storyClues = [];
+    let lastEndingTitle = '';
+    let lastEndingScore = 0;
+
+    const themeGrid = document.getElementById('themeGrid');
+    const themeSelector = document.getElementById('themeSelector');
+    const resumeBox = document.getElementById('resumeBox');
+    const storyBox = document.getElementById('storyBox');
+    const storyContent = document.getElementById('storyContent');
+    const storyStats = document.getElementById('storyStats');
+    const storyChapterEl = document.getElementById('storyChapter');
+    const storyScoreEl = document.getElementById('storyScore');
+    const storyTimeEl = document.getElementById('storyTime');
+    const storyClueBar = document.getElementById('storyClueBar');
+
+    function saveStoryProgress() {
+      if (!currentStoryKey || !currentStoryNode) return;
+      localStorage.setItem(STORY_SAVE_KEY, JSON.stringify({
+        key: currentStoryKey,
+        node: currentStoryNode,
+        score: storyScore,
+        time: storyTime,
+        clues: storyClues
+      }));
+    }
+    function clearStoryProgress() { localStorage.removeItem(STORY_SAVE_KEY); }
+    function loadStoryProgress() {
+      try {
+        const raw = localStorage.getItem(STORY_SAVE_KEY);
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        if (data && STORIES[data.key] && STORIES[data.key].nodes[data.node]) return data;
+      } catch {}
+      return null;
+    }
+
+    function renderThemeSelector() {
+      currentStoryKey = null;
+      currentStoryNode = null;
+      themeSelector.style.display = 'block';
+      storyBox.classList.remove('show');
+      storyStats.style.display = 'none';
+      themeGrid.innerHTML = '';
+      resumeBox.innerHTML = '';
+
+      const saved = loadStoryProgress();
+      if (saved) {
+        const s = STORIES[saved.key];
+        const node = s.nodes[saved.node];
+        const ch = node.ending ? 'Selesai' : `Babak ${node.chapter}/${s.totalChapter}`;
+        const btn = document.createElement('button');
+        btn.className = 'resume-btn';
+        btn.innerHTML = `▶️ Lanjutkan Cerita Tersimpan<br><span style="font-size:0.78rem; font-weight:600;">${s.emoji} ${s.title} · ${ch} · ⭐ ${saved.score}</span>`;
+        btn.onclick = () => {
+          currentStoryKey = saved.key;
+          currentStoryNode = saved.node;
+          storyScore = saved.score ?? 0;
+          storyTime = saved.time ?? 100;
+          storyClues = Array.isArray(saved.clues) ? saved.clues : [];
+          themeSelector.style.display = 'none';
+          storyBox.classList.add('show');
+          storyStats.style.display = 'flex';
+          renderNode(saved.node);
+        };
+        resumeBox.appendChild(btn);
+      }
+
+      Object.keys(STORIES).forEach(key => {
+        const s = STORIES[key];
+        const btn = document.createElement('button');
+        btn.className = 'theme-btn';
+        btn.onclick = () => startStory(key);
+        btn.innerHTML = `
+          <span class="theme-emoji">${s.emoji}</span>
+          <div class="theme-name">${s.title}</div>
+          <div class="theme-desc">${s.desc}</div>
+        `;
+        themeGrid.appendChild(btn);
+      });
+    }
+
+    function startStory(key) {
+      currentStoryKey = key;
+      storyScore = 0;
+      storyTime = 100;
+      storyClues = [];
+      currentStoryNode = STORIES[key].start;
+      clearStoryProgress();
+      themeSelector.style.display = 'none';
+      storyBox.classList.add('show');
+      storyStats.style.display = 'flex';
+      renderNode(currentStoryNode);
+    }
+
+    function updateClueBar() {
+      if (!storyClues.length) { storyClueBar.innerHTML = ''; return; }
+      storyClueBar.innerHTML = '<span style="font-weight:700;">🎒 Jejak:</span>' +
+        storyClues.map(c => `<span class="clue-tag">${c}</span>`).join('');
+    }
+
+    function renderNode(nodeId) {
+      const story = STORIES[currentStoryKey];
+      const node = story.nodes[nodeId];
+      if (!node) return;
+      currentStoryNode = nodeId;
+
+      storyScoreEl.textContent = `⭐ ${storyScore}`;
+      storyTimeEl.textContent = `⏳ ${storyTime}`;
+      updateClueBar();
+
+      if (node.ending) {
+        storyChapterEl.textContent = '🏁 Tamat';
+        const finalScore = storyScore;
+        lastEndingTitle = node.title;
+        lastEndingScore = finalScore;
+        clearStoryProgress();
+
+        let cluesHtml = storyClues.length
+          ? `<div style="font-size:0.78rem; color:#975a16; margin-bottom:8px;">🎒 Jejak terkumpul: ${storyClues.join(' · ')}</div>`
+          : '';
+
+        storyContent.innerHTML = `
+          <div class="story-ending">
+            <div style="font-size:2.2rem; margin-bottom:6px;">🏁</div>
+            <div class="ending-title">${node.title}</div>
+            <div class="ending-text">${node.text}</div>
+            <div class="ending-moral">💡 Moral: ${node.moral}</div>
+            ${cluesHtml}
+            <div style="font-size:0.82rem; color:#975a16; font-weight:800;">
+              ⭐ Total Reputasi: ${finalScore} &nbsp;|&nbsp; ⏳ Sisa Waktu/Tenaga: ${storyTime}
+            </div>
+          </div>
+          <div class="choice-list">
+            <button class="choice-btn" style="text-align:center;" onclick="shareStoryEnding()">📤 Bagikan Akhir Cerita</button>
+            <button class="choice-btn" style="text-align:center;" onclick="startStory('${currentStoryKey}')">🔄 Main Lagi Tema Ini</button>
+            <button class="choice-btn" style="text-align:center;" onclick="renderThemeSelector()">📚 Pilih Tema Lain</button>
+          </div>
+        `;
+        return;
+      }
+
+      storyChapterEl.textContent = `Babak ${node.chapter}/${story.totalChapter}`;
+
+      let choicesHtml = '';
+      node.choices.forEach((c) => {
+        const cluePart = c.clue ? encodeURIComponent(c.clue) : '';
+        choicesHtml += `<button class="choice-btn" onclick="chooseStory('${c.next}', ${c.score}, ${c.time || 0}, '${cluePart}')">${c.text}</button>`;
+      });
+
+      storyContent.innerHTML = `
+        <div class="story-scene">
+          <div class="story-emoji-big">${node.emoji}</div>
+          <div class="story-text">${node.text.replace(/\n/g, '<br><br>')}</div>
+        </div>
+        <div class="choice-list">${choicesHtml}</div>
+        <div style="margin-top:12px; display:flex; gap:8px;">
+          <button class="btn-small" onclick="renderThemeSelector()">↩️ Menu Tema</button>
+          <button class="btn-small" onclick="restartCurrentStory()">🔁 Ulang dari Awal</button>
+        </div>
+      `;
+
+      saveStoryProgress();
+    }
+
+    function chooseStory(nextNodeId, scoreDelta, timeDelta, clueEncoded) {
+      storyScore += scoreDelta;
+      storyTime = Math.max(0, storyTime + (timeDelta || 0));
+      if (clueEncoded) {
+        const clue = decodeURIComponent(clueEncoded);
+        if (!storyClues.includes(clue)) storyClues.push(clue);
+      }
+      renderNode(nextNodeId);
+    }
+
+    function restartCurrentStory() {
+      if (!currentStoryKey) return;
+      startStory(currentStoryKey);
+    }
+
+    function shareStoryEnding() {
+      const text = `🎮 Cerita Pilihan ASN\n\n🏁 Akhir Cerita: ${lastEndingTitle}\n⭐ Skor Reputasi: ${lastEndingScore}\n\nCoba main juga di Toolkit ASN!`;
+      if (navigator.share) navigator.share({ title: 'Akhir Cerita ASN', text }).catch(() => {});
+      else navigator.clipboard.writeText(text).then(() => alert('Akhir cerita disalin!'));
+    }
+
+    renderThemeSelector();
+  </script>
+</body>
+</html>
