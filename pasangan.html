@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deteksi Kesetiaan Pasangan (Iseng)</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .couple-card { background: linear-gradient(180deg, #ffffff 0%, #fff5f7 100%); border-top: 4px solid #d53f8c; }
+    .couple-title { font-size: 1.08rem; font-weight: 700; color: #702459; margin-bottom: 6px; }
+    .couple-desc { font-size: 0.84rem; color: #718096; margin-bottom: 12px; line-height: 1.55; }
+    .couple-disclaimer {
+      font-size: 0.74rem; color: #744210; background: #fefcbf;
+      border: 1px solid #f6e05e; border-radius: 10px; padding: 9px 11px;
+      margin-bottom: 14px; line-height: 1.45;
+    }
+    .field-label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.86rem; color: #4a5568; }
+    .field-input {
+      width: 100%; padding: 11px 12px; font-size: 0.95rem; border: 2px solid #e2e8f0;
+      border-radius: 8px; background: #f7fafc; margin-bottom: 14px; font-family: inherit;
+    }
+    .field-input:focus { outline: none; border-color: #d53f8c; background: #fff; }
+    .couple-start {
+      width: 100%; padding: 14px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #d53f8c, #97266d); color: #fff;
+      font-weight: 800; font-size: 1.02rem; cursor: pointer;
+      box-shadow: 0 6px 16px rgba(213, 63, 140, 0.35); font-family: inherit;
+    }
+    .couple-start:active { transform: scale(0.98); }
+    .couple-resume {
+      width: 100%; margin-bottom: 10px; padding: 12px; border-radius: 12px;
+      border: 2px solid #d53f8c; background: #fff5f7; color: #702459;
+      font-weight: 700; font-size: 0.88rem; cursor: pointer; text-align: left;
+      font-family: inherit; line-height: 1.4;
+    }
+    .couple-resume:active { transform: scale(0.98); }
+
+    .quiz-progress-wrap {
+      height: 8px; background: #fed7e2; border-radius: 999px; overflow: hidden; margin-bottom: 12px;
+    }
+    .quiz-progress-bar {
+      height: 100%; width: 0%; background: linear-gradient(90deg, #d53f8c, #f687b3);
+      border-radius: 999px; transition: width 0.25s ease;
+    }
+    .quiz-qbox {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 15px; margin-bottom: 12px;
+    }
+    .quiz-qnum { font-size: 0.75rem; font-weight: 700; color: #b83280; margin-bottom: 6px; }
+    .quiz-qtext { font-size: 0.95rem; font-weight: 600; line-height: 1.5; color: #2d3748; }
+    .quiz-options { display: flex; flex-direction: column; gap: 9px; }
+    .quiz-option {
+      width: 100%; text-align: left; padding: 12px 14px; border-radius: 10px;
+      border: 2px solid #cbd5e0; background: #fff; color: #2d3748;
+      font-size: 0.9rem; font-weight: 600; cursor: pointer; line-height: 1.4;
+      transition: all 0.15s; font-family: inherit;
+    }
+    .quiz-option:active { transform: scale(0.98); border-color: #d53f8c; background: #fff5f7; }
+    .quiz-option:disabled { opacity: 0.7; cursor: default; }
+
+    .result-badge-box {
+      background: linear-gradient(135deg, #d53f8c, #702459); color: #fff;
+      border-radius: 14px; padding: 18px; text-align: center; margin-bottom: 14px;
+    }
+    .result-badge-emoji { font-size: 2.4rem; margin-bottom: 6px; }
+    .result-badge-title { font-size: 1.15rem; font-weight: 800; margin-bottom: 4px; }
+    .result-score-big { font-size: 1.9rem; font-weight: 800; margin: 6px 0; }
+    .result-badge-sub { font-size: 0.84rem; opacity: 0.92; line-height: 1.5; }
+
+    .dim-list { display: flex; flex-direction: column; gap: 11px; margin-bottom: 14px; }
+    .dim-row { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; }
+    .dim-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+    .dim-name { font-size: 0.86rem; font-weight: 700; color: #2d3748; }
+    .dim-score { font-size: 0.8rem; font-weight: 700; color: #b83280; }
+    .dim-track { height: 9px; background: #edf2f7; border-radius: 999px; overflow: hidden; }
+    .dim-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #d53f8c, #f687b3); transition: width 0.4s ease; }
+
+    .insight-box {
+      background: #fff5f7; border-left: 4px solid #d53f8c; border-radius: 8px;
+      padding: 12px; margin-bottom: 10px; font-size: 0.85rem; color: #702459; line-height: 1.55;
+    }
+    .insight-box strong { display: block; margin-bottom: 3px; color: #97266d; }
+    .result-actions { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
+    .action-btn {
+      width: 100%; padding: 12px 14px; border-radius: 10px; border: none;
+      font-weight: 700; font-size: 0.92rem; cursor: pointer; font-family: inherit;
+    }
+    .action-btn.primary { background: linear-gradient(135deg, #d53f8c, #97266d); color: #fff; }
+    .action-btn.secondary { background: #f7fafc; border: 2px solid #cbd5e0; color: #4a5568; }
+    .action-btn:active { transform: scale(0.98); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a href="index.html" class="back-btn">← Menu</a>
+      <span class="topbar-title">💘 Deteksi Kesetiaan</span>
+    </div>
+
+    <div class="card couple-card">
+      <div class="couple-title">Deteksi Kesetiaan Pasangan (Iseng)</div>
+
+      <!-- STEP 0: FORM & DISCLAIMER -->
+      <div id="coupleStartArea">
+        <div class="couple-disclaimer">
+          ⚠️ <strong>Seru-seruan aja!</strong> Skor ini dihitung acak dari nama, tanggal, dan jawaban isengmu. <strong>Bukan alat deteksi kebohongan atau tes psikologi resmi.</strong> Jangan dipakai buat ribut serius ya 😄
+        </div>
+
+        <div class="couple-desc">
+          Isi data singkat di bawah, jawab 5 pertanyaan receh, lalu lihat "rapor kesetiaan & keharmonisan" versi hiburan.
+        </div>
+
+        <div id="coupleResumeBox"></div>
+
+        <label class="field-label" for="namaKamu">Nama Panggilan Kamu</label>
+        <input class="field-input" type="text" id="namaKamu" placeholder="Contoh: Andi">
+
+        <label class="field-label" for="namaPasangan">Nama Panggilan Pasangan</label>
+        <input class="field-input" type="text" id="namaPasangan" placeholder="Contoh: Rina">
+
+        <label class="field-label" for="tglPasangan">Tanggal Lahir / Tanggal Jadian (bebas)</label>
+        <input class="field-input" type="date" id="tglPasangan" max="2100-01-01">
+
+        <button class="couple-start" onclick="startCoupleQuiz()">💘 MULAI DETEKSI (ISENG)</button>
+      </div>
+
+      <!-- STEP 1: KUIS 5 SOAL -->
+      <div id="couplePlayArea" style="display:none;">
+        <div class="quiz-progress-wrap">
+          <div class="quiz-progress-bar" id="cProgressBar"></div>
+        </div>
+        <div class="quiz-qbox">
+          <div class="quiz-qnum" id="cQnum">Pertanyaan 1/5</div>
+          <div class="quiz-qtext" id="cQtext">—</div>
+        </div>
+        <div class="quiz-options" id="cOptions"></div>
+      </div>
+
+      <!-- STEP 2: HASIL -->
+      <div id="coupleResultArea" style="display:none;"></div>
+    </div>
+
+    <div class="note">💡 Hasil terakhir otomatis tersimpan di HP. Ingat: ini cuma permainan iseng!</div>
+  </div>
+
+  <script>
+    const COUPLE_SAVE_KEY = 'pasanganASNLastResult';
+
+    const COUPLE_QUESTIONS = [
+      {
+        q: 'Kalau pasangan telat pulang tanpa kabar 1 jam, reaksi isengmu?',
+        options: [
+          { text: 'Chat manis: "Sayang, masih di jalan?"', bonus: { trust: 8, comm: 8, jealous: -5 } },
+          { text: 'Cek story WA/IG berulang kali sambil mikir macam-macam', bonus: { jealous: 12, trust: -4 } },
+          { text: 'Sabar, mungkin lagi macet atau ada kerjaan mendadak', bonus: { trust: 10, comm: 3, jealous: -8 } },
+          { text: 'Langsung telepon berkali-kali sampai diangkat', bonus: { comm: 6, jealous: 6, trust: -2 } }
+        ]
+      },
+      {
+        q: 'Pasangan dapat pujian/traktiran dari rekan kerja lawan jenis. Sikapmu?',
+        options: [
+          { text: 'Seneng, berarti pasangan memang menarik & dihargai', bonus: { trust: 9, comm: 4, jealous: -5 } },
+          { text: 'Bercanda cemburu tipis-tipis biar dia tahu aku perhatian', bonus: { comm: 7, jealous: 5 } },
+          { text: 'Diem-diem kepo tanya siapa, di mana, ngapain aja', bonus: { jealous: 10, comm: 2 } },
+          { text: 'Percaya penuh, yang penting dia jujur & terbuka', bonus: { trust: 8, comm: 6 } }
+        ]
+      },
+      {
+        q: 'Menurutmu, kunci utama pasangan ASN tetap mesra meski sibuk dinas/lembur?',
+        options: [
+          { text: 'Saling kabarin hal kecil tiap hari (udah makan, mau pulang, dll)', bonus: { comm: 10, trust: 5 } },
+          { text: 'Setia menunggu & percaya penuh tanpa banyak tanya', bonus: { trust: 9, jealous: -4 } },
+          { text: 'Sesekali kaget-kagetan romantis walau cuma titip gorengan', bonus: { comm: 7, trust: 4 } },
+          { text: 'Wajib lapor detail jam per jam biar aman terkendali', bonus: { jealous: 10, comm: 3, trust: -5 } }
+        ]
+      },
+      {
+        q: 'Ada rekan kerja yang genit ngajak pasanganmu ngopi "bareng tim". Bagaimana kamu menanggapinya?',
+        options: [
+          { text: 'Santai saja, pasangan pasti tahu batasan & bisa jaga diri', bonus: { trust: 10, comm: 4, jealous: -6 } },
+          { text: 'Bilang akunya agak cemburu manis, minta jaga jarak aja', bonus: { comm: 8, trust: 3, jealous: 4 } },
+          { text: 'Kepo berat, minta foto bareng + cek grup chat-nya', bonus: { jealous: 11, trust: -3 } },
+          { text: 'Ikut dateng aja biar kenal semua orangnya', bonus: { comm: 7, trust: 6 } }
+        ]
+      },
+      {
+        q: 'Kalau suatu hari pasangan punya rahasia kecil (misal kejutan ulang tahun), kamu...',
+        options: [
+          { text: 'Biarkan saja, nanti juga tahu sendiri saat waktunya', bonus: { trust: 9, comm: 3 } },
+          { text: 'Kepo dan coba ngorek-ngorek petunjuk halus', bonus: { jealous: 4, comm: 5 } },
+          { text: 'Pura-pura tidak tahu demi menghargai usaha dia', bonus: { trust: 7, comm: 7 } },
+          { text: 'Langsung tanya terus sampai dia menyerah dan cerita', bonus: { comm: 8, jealous: 5, trust: -2 } }
+        ]
+      }
+    ];
+
+    let cQuestions = [];
+    let cIndex = 0;
+    let cBonusTotals = { trust: 0, comm: 0, jealous: 0 };
+    let cLocked = false;
+
+    const cStartArea = document.getElementById('coupleStartArea');
+    const cPlayArea = document.getElementById('couplePlayArea');
+    const cResultArea = document.getElementById('coupleResultArea');
+    const cResumeBox = document.getElementById('coupleResumeBox');
+
+    function simpleHash(str) {
+      let h = 0;
+      for (let i = 0; i < str.length; i++) {
+        h = (h << 5) - h + str.charCodeAt(i);
+        h |= 0;
+      }
+      return Math.abs(h);
+    }
+
+    function shuffleArr(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function renderCoupleResume() {
+      cResumeBox.innerHTML = '';
+      try {
+        const saved = JSON.parse(localStorage.getItem(COUPLE_SAVE_KEY) || 'null');
+        if (saved && saved.title && saved.totalScore !== undefined) {
+          const btn = document.createElement('button');
+          btn.className = 'couple-resume';
+          btn.innerHTML = `📋 Lihat Hasil Terakhir<br><span style="font-size:0.76rem; font-weight:600; color:#b83280;">${saved.emoji || '💘'} ${saved.title} (${saved.totalScore}%)</span>`;
+          btn.onclick = () => showSavedCouple(saved);
+          cResumeBox.appendChild(btn);
+        }
+      } catch {}
+    }
+    renderCoupleResume();
+
+    function startCoupleQuiz() {
+      const namaKamu = document.getElementById('namaKamu').value.trim();
+      const namaPasangan = document.getElementById('namaPasangan').value.trim();
+
+      if (!namaKamu || !namaPasangan) {
+        alert('Isi nama kamu dan nama pasangan dulu ya 😄');
+        return;
+      }
+
+      cQuestions = shuffleArr(COUPLE_QUESTIONS);
+      cIndex = 0;
+      cBonusTotals = { trust: 0, comm: 0, jealous: 0 };
+      cLocked = false;
+
+      cStartArea.style.display = 'none';
+      cResultArea.style.display = 'none';
+      cPlayArea.style.display = 'block';
+      renderCQuestion();
+    }
+
+    function renderCQuestion() {
+      cLocked = false;
+      const qObj = cQuestions[cIndex];
+      const total = cQuestions.length;
+      document.getElementById('cQnum').textContent = `Pertanyaan ${cIndex + 1} dari ${total}`;
+      document.getElementById('cQtext').textContent = qObj.q;
+      document.getElementById('cProgressBar').style.width = Math.round((cIndex / total) * 100) + '%';
+
+      const optWrap = document.getElementById('cOptions');
+      optWrap.innerHTML = '';
+      qObj.options.forEach((opt, idx) => {
+        const b = document.createElement('button');
+        b.className = 'quiz-option';
+        b.textContent = `${String.fromCharCode(65 + idx)}. ${opt.text}`;
+        b.onclick = () => selectCOption(idx);
+        optWrap.appendChild(b);
+      });
+    }
+
+    function selectCOption(idx) {
+      if (cLocked) return;
+      cLocked = true;
+      const opts = document.querySelectorAll('#cOptions .quiz-option');
+      opts.forEach(b => { b.disabled = true; });
+
+      const chosen = cQuestions[cIndex].options[idx];
+      if (chosen.bonus) {
+        cBonusTotals.trust += chosen.bonus.trust || 0;
+        cBonusTotals.comm += chosen.bonus.comm || 0;
+        cBonusTotals.jealous += chosen.bonus.jealous || 0;
+      }
+
+      setTimeout(() => {
+        cIndex++;
+        if (cIndex >= cQuestions.length) {
+          finishCoupleQuiz();
+        } else {
+          renderCQuestion();
+        }
+      }, 220);
+    }
+
+    function finishCoupleQuiz() {
+      cPlayArea.style.display = 'none';
+      document.getElementById('cProgressBar').style.width = '100%';
+
+      const namaKamu = document.getElementById('namaKamu').value.trim();
+      const namaPasangan = document.getElementById('namaPasangan').value.trim();
+      const tgl = document.getElementById('tglPasangan').value || '01012024';
+
+      const seedStr = (namaKamu + '|' + namaPasangan + '|' + tgl).toLowerCase();
+      const h = simpleHash(seedStr);
+
+      // Skor dasar dari hash (deterministik 65–95)
+      let baseTrust = 68 + (h % 27);
+      let baseComm = 66 + ((h >> 3) % 29);
+      let baseJealous = 22 + ((h >> 5) % 55);
+
+      // Gabung bonus kuis
+      let trust = Math.max(35, Math.min(99, baseTrust + cBonusTotals.trust));
+      let comm = Math.max(35, Math.min(99, baseComm + cBonusTotals.comm));
+      let jealous = Math.max(10, Math.min(95, baseJealous + cBonusTotals.jealous));
+      let loyalty = Math.max(45, Math.min(99, Math.round((trust * 1.2 + comm * 0.8 + (100 - jealous) * 0.5) / 2.5)));
+
+      const totalScore = Math.round((loyalty + trust + comm + (100 - jealous)) / 4);
+
+      let emoji, title, sub;
+      if (totalScore >= 88) {
+        emoji = '💎';
+        title = 'Pasangan Setia Anti Drama';
+        sub = 'Kombinasi percaya, komunikasi, dan kesabaran kalian level dewa! Langgeng sampai pensiun kayaknya 😄';
+      } else if (totalScore >= 78) {
+        emoji = '🛡️';
+        title = 'Setia & Harmonis BerAKHLAK';
+        sub = 'Cemburu dikit itu bumbu asmara, tapi kalian tetap saling percaya dan menjaga komunikasi.';
+      } else if (totalScore >= 68) {
+        emoji = '🧲';
+        title = 'Setia tapi Suka Overthinking Manis';
+        sub = 'Sayang banget, cuma kadang kebawa panik/pengen tahu. Sesekali tarik napas & percaya lebih lega.';
+      } else {
+        emoji = '😤';
+        title = 'Cemburu Manis Level Tinggi';
+        sub = 'Tingkat perhatiannya tinggi banget! Reminder: pasangan ASN butuh ruang napas dan kepercayaan juga.';
+      }
+
+      let asnNote = '';
+      if (jealous > 65) {
+        asnNote = '💡 Tips ASN: Kalau pasangan lagi dinas luar kota atau lembur, mending jadwalkan video call tetap daripada stalking story tiap menit 😄';
+      } else if (comm < 60) {
+        asnNote = '💡 Tips ASN: Sempatkan chat singkat saat istirahat siang biar komunikasi tetap hangat walau sibuk berkas.';
+      } else {
+        asnNote = '💡 Tips ASN: Jaga ritual kecil (sarapan bareng / titip pesan singkat) walau jadwal kantor padat.';
+      }
+
+      const resultData = {
+        namaKamu, namaPasangan, emoji, title, sub,
+        totalScore,
+        loyalty, trust, comm, jealous,
+        asnNote,
+        date: new Date().toISOString()
+      };
+
+      try { localStorage.setItem(COUPLE_SAVE_KEY, JSON.stringify(resultData)); } catch {}
+      renderCoupleResume();
+      displayCoupleResult(resultData, true);
+    }
+
+    function showSavedCouple(saved) {
+      cStartArea.style.display = 'none';
+      cPlayArea.style.display = 'none';
+      displayCoupleResult(saved, false);
+    }
+
+    function displayCoupleResult(data, isFresh) {
+      cResultArea.style.display = 'block';
+
+      const dims = [
+        { name: '❤️ Kesetiaan', val: data.loyalty },
+        { name: '🤗 Kepercayaan', val: data.trust },
+        { name: '💬 Komunikasi', val: data.comm },
+        { name: '😤 Level Cemburu', val: data.jealous }
+      ];
+
+      const dimsHtml = dims.map(d => `
+        <div class="dim-row">
+          <div class="dim-top">
+            <span class="dim-name">${d.name}</span>
+            <span class="dim-score">${d.val}%</span>
+          </div>
+          <div class="dim-track"><div class="dim-fill" style="width:${d.val}%;"></div></div>
+        </div>
+      `).join('');
+
+      cResultArea.innerHTML = `
+        <div class="result-badge-box">
+          <div class="result-badge-emoji">${data.emoji}</div>
+          <div style="font-size:0.8rem; opacity:0.9;">${data.namaKamu} 💕 ${data.namaPasangan}</div>
+          <div class="result-score-big">${data.totalScore}%</div>
+          <div class="result-badge-title">${data.title}</div>
+          <div class="result-badge-sub">${data.sub}</div>
+        </div>
+
+        <div class="dim-list">${dimsHtml}</div>
+
+        <div class="insight-box">
+          <strong>💌 Pesan Iseng</strong>
+          ${data.asnNote}
+        </div>
+
+        <div class="insight-box">
+          <strong>⚠️ Pengingat Penting</strong>
+          Skor ini dibuat-buat/acak buat seru-seruan di HP. Yang menentukan hubungan tetap komunikasi, kejujuran, dan saling menghargai di dunia nyata.
+        </div>
+
+        <div class="result-actions">
+          <button class="action-btn primary" onclick="shareCoupleResult()">📤 Bagikan Hasil</button>
+          <button class="action-btn secondary" onclick="backToCoupleStart()">🔁 Coba Lagi / Ganti Nama</button>
+        </div>
+      `;
+
+      if (isFresh) cResultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function backToCoupleStart() {
+      cResultArea.style.display = 'none';
+      cPlayArea.style.display = 'none';
+      cStartArea.style.display = 'block';
+      renderCoupleResume();
+    }
+
+    function shareCoupleResult() {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(COUPLE_SAVE_KEY) || 'null'); } catch {}
+      if (!saved) return;
+
+      const text = `💘 Deteksi Kesetiaan Pasangan (Iseng)\n\n${saved.namaKamu} 💕 ${saved.namaPasangan}\nSkor: ${saved.totalScore}%\n${saved.emoji} ${saved.title}\n\n❤️ Kesetiaan: ${saved.loyalty}%\n🤗 Kepercayaan: ${saved.trust}%\n💬 Komunikasi: ${saved.comm}%\n😤 Cemburu: ${saved.jealous}%\n\n(100% seru-seruan, bukan tes resmi 😄)`;
+
+      if (navigator.share) {
+        navigator.share({ title: 'Deteksi Kesetiaan Pasangan', text }).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(text).then(() => alert('Hasil disalin!')).catch(() => {
+          alert('Bagikan manual:\n\n' + text);
+        });
+      }
+    }
+  </script>
+</body>
+</html>
