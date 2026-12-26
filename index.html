@@ -77,16 +77,8 @@
       display: none;
     }
     .result.show { display: block; }
-    .result-label {
-      font-size: 0.8rem;
-      opacity: 0.9;
-      margin-bottom: 5px;
-    }
-    .result-value {
-      font-size: 1.25rem;
-      font-weight: 700;
-      margin-bottom: 16px;
-    }
+    .result-label { font-size: 0.8rem; opacity: 0.9; margin-bottom: 5px; }
+    .result-value { font-size: 1.25rem; font-weight: 700; margin-bottom: 16px; }
     .result-value.big { font-size: 1.65rem; }
     .result-row {
       display: grid;
@@ -174,11 +166,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .weather-actions {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .weather-actions { display: flex; gap: 8px; margin-bottom: 12px; }
     .btn-small {
       flex: 1;
       padding: 9px 10px;
@@ -196,11 +184,7 @@
       border-color: #667eea;
       color: #fff;
     }
-    .city-search {
-      display: none;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .city-search { display: none; gap: 8px; margin-bottom: 12px; }
     .city-search.show { display: flex; }
     .city-search input {
       flex: 1;
@@ -227,11 +211,7 @@
       text-align: center;
       line-height: 1.5;
     }
-    .weather-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .weather-list { display: flex; flex-direction: column; gap: 10px; }
     .day-row {
       border: 1px solid #e2e8f0;
       border-radius: 12px;
@@ -242,6 +222,10 @@
       background: #fffaf0;
       border-color: #fbd38d;
     }
+    .day-row.holiday {
+      background: #faf5ff;
+      border-color: #d6bcfa;
+    }
     .day-top {
       display: flex;
       justify-content: space-between;
@@ -249,25 +233,21 @@
       gap: 8px;
       margin-bottom: 8px;
     }
-    .day-date {
-      font-weight: 700;
-      font-size: 0.92rem;
-      color: #2d3748;
-    }
-    .day-sub {
-      font-size: 0.76rem;
-      color: #718096;
-      margin-top: 1px;
-    }
+    .day-date { font-weight: 700; font-size: 0.92rem; color: #2d3748; }
+    .day-sub { font-size: 0.76rem; color: #718096; margin-top: 1px; }
     .day-badge {
       font-size: 0.7rem;
       font-weight: 700;
       padding: 4px 9px;
       border-radius: 999px;
       white-space: nowrap;
+      max-width: 160px;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .badge-kerja { background: #e6fffa; color: #2c7a7b; }
     .badge-libur { background: #feebc8; color: #c05621; }
+    .badge-holiday { background: #e9d8fd; color: #6b46c1; }
     .day-weather {
       display: flex;
       align-items: center;
@@ -276,16 +256,8 @@
     }
     .weather-emoji { font-size: 1.7rem; line-height: 1; }
     .weather-desc { flex: 1; }
-    .weather-main {
-      font-weight: 600;
-      font-size: 0.9rem;
-      color: #2d3748;
-    }
-    .weather-meta {
-      font-size: 0.78rem;
-      color: #718096;
-      margin-top: 2px;
-    }
+    .weather-main { font-weight: 600; font-size: 0.9rem; color: #2d3748; }
+    .weather-meta { font-size: 0.78rem; color: #718096; margin-top: 2px; }
     .gear-box {
       background: #fff;
       border-left: 4px solid #667eea;
@@ -383,7 +355,7 @@
 
     <div class="note">
       ⚠️ Kalkulator pensiun adalah <strong>perkiraan</strong> berdasarkan BUP. Ketentuan resmi bisa berbeda — konfirmasi ke bagian kepegawaian.<br>
-      🌦️ Data cuaca dari Open-Meteo, perkiraan bisa berubah sewaktu-waktu.
+      🌦️ Data cuaca dari Open-Meteo. Hari libur/cuti bersama mengikuti kalender nasional (bisa diperbarui).
     </div>
   </div>
 
@@ -521,6 +493,26 @@
     const citySearch = document.getElementById('citySearch');
     const cityInput = document.getElementById('cityInput');
 
+    /* Daftar hari libur nasional & cuti bersama (sesuai kalender screenshot + umum) */
+    const HARI_LIBUR = {
+      '2026-12-24': 'Cuti Bersama Natal',
+      '2026-12-25': 'Hari Raya Natal',
+      '2026-12-31': 'Malam Tahun Baru',
+      '2027-01-01': 'Hari Tahun Baru',
+      '2027-01-05': 'Isra Mikraj Nabi Muhammad SAW',
+      '2027-02-05': 'Cuti Bersama Tahun Baru Imlek',
+      '2027-02-06': 'Tahun Baru Imlek',
+      '2027-03-19': 'Hari Suci Nyepi',
+      '2027-04-02': 'Wafat Isa Al Masih',
+      '2027-05-01': 'Hari Buruh Internasional',
+      '2027-05-06': 'Kenaikan Isa Al Masih',
+      '2027-06-01': 'Hari Lahir Pancasila',
+      '2027-08-17': 'Hari Kemerdekaan RI',
+      '2027-12-24': 'Cuti Bersama Natal',
+      '2027-12-25': 'Hari Raya Natal',
+      '2027-12-31': 'Malam Tahun Baru'
+    };
+
     function toggleCitySearch() {
       citySearch.classList.toggle('show');
       if (citySearch.classList.contains('show')) cityInput.focus();
@@ -531,8 +523,7 @@
       weatherStatus.style.display = msg ? 'block' : 'none';
     }
 
-    function getWeatherInfo(code, tempMax, rainProb, uvMax) {
-      // WMO weather interpretation codes
+    function getWeatherInfo(code, tempMax, rainProb, uvMax, isLibur) {
       let icon = '🌤️', desc = 'Berawan sebagian', gear = '', fun = '';
 
       if (code === 0) {
@@ -564,25 +555,42 @@
         if (code >= 95) desc = 'Badai petir';
         else if (code >= 80) desc = 'Hujan lebat';
         gear = '☔🧥 Bawa payung besar + mantel/jas hujan, siapkan sepatu/sandal cadangan.';
-        fun = 'Bawa payung, jangan sampai basah kuyup sebelum sampai meja kerja 😅';
+        fun = isLibur
+          ? 'Libur! Kalau mau keluar rumah, bawa payung biar gak basah kuyup 🏖️☔'
+          : 'Bawa payung, jangan sampai basah kuyup sebelum sampai meja kerja 😅';
       } else if (isRain) {
         icon = '🌦️';
         if (code >= 61) desc = 'Hujan sedang';
         gear = '☂️ Siapkan payung lipat atau jas hujan tipis di tas.';
-        fun = 'Mending repot bawa payung daripada repot nyari alasan telat gara-gara hujan 😂';
+        fun = isLibur
+          ? 'Mau libur tapi hujan? Payung lipat aman di tas, tetap bisa jalan-jalan ☂️😎'
+          : 'Mending repot bawa payung daripada repot nyari alasan telat gara-gara hujan 😂';
       } else if (code === 3 || code === 45 || code === 48) {
         gear = '☁️ Sedia payung lipat buat jaga-jaga, langit lagi mode "moody".';
-        fun = 'Mendung doang, santai dulu — tapi payung lipat tetap siaga di tas 😌';
+        fun = isLibur
+          ? 'Mendung pas libur, cocok buat santai di rumah ☕☁️'
+          : 'Mendung doang, santai dulu — tapi payung lipat tetap siaga di tas 😌';
       } else if (isHot) {
         icon = '☀️';
         gear = '☀️🕶️ Pakai topi, kacamata, sunscreen, dan bawa botol minum.';
-        fun = 'Panas terik! Jangan sampai keringetan kayak habis lari maraton 🥵';
+        fun = isLibur
+          ? 'Panas terik pas libur, siapkan minuman dingin dan topi 🥤🕶️'
+          : 'Panas terik! Jangan sampai keringetan kayak habis lari maraton 🥵';
       } else {
         gear = '😎 Cuaca bersahabat. Berangkat santai, tetap semangat kerja!';
-        fun = 'Cuaca enak gini, pas banget buat ngantor tanpa drama 🌈';
+        fun = isLibur
+          ? 'Cuaca enak buat libur — nikmati waktu santai 🌈😌'
+          : 'Cuaca enak gini, pas banget buat ngantor tanpa drama 🌈';
       }
 
       return { icon, desc, gear, fun };
+    }
+
+    function getDateStr(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
     }
 
     async function fetchWeather(lat, lon, label) {
@@ -601,11 +609,15 @@
 
         weatherList.innerHTML = '';
         for (let i = 0; i < daily.time.length; i++) {
-          const dateObj = new Date(daily.time[i] + 'T00:00:00');
+          const dateStr = daily.time[i];
+          const dateObj = new Date(dateStr + 'T00:00:00');
           const dayName = dateObj.toLocaleDateString('id-ID', { weekday: 'long' });
           const shortDate = dateObj.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
           const dayIdx = dateObj.getDay(); // 0 Minggu, 6 Sabtu
           const isWeekend = dayIdx === 0 || dayIdx === 6;
+          const holidayName = HARI_LIBUR[dateStr] || null;
+          const isHoliday = Boolean(holidayName);
+          const isLibur = isWeekend || isHoliday;
 
           const code = daily.weather_code[i];
           const tMax = Math.round(daily.temperature_2m_max[i]);
@@ -613,19 +625,27 @@
           const rainProb = daily.precipitation_probability_max[i] ?? 0;
           const uvMax = daily.uv_index_max[i] ?? 0;
 
-          const info = getWeatherInfo(code, tMax, rainProb, uvMax);
+          const info = getWeatherInfo(code, tMax, rainProb, uvMax, isLibur);
+
+          let badgeClass = 'badge-kerja';
+          let badgeText = '💼 Hari Kerja';
+          if (isHoliday) {
+            badgeClass = 'badge-holiday';
+            badgeText = `🎉 Libur: ${holidayName}`;
+          } else if (isWeekend) {
+            badgeClass = 'badge-libur';
+            badgeText = '🏖️ Libur / Weekend';
+          }
 
           const row = document.createElement('div');
-          row.className = 'day-row' + (isWeekend ? ' weekend' : '');
+          row.className = 'day-row' + (isHoliday ? ' holiday' : isWeekend ? ' weekend' : '');
           row.innerHTML = `
             <div class="day-top">
               <div>
                 <div class="day-date">${dayName}, ${shortDate}</div>
                 <div class="day-sub">${i === 0 ? 'Hari ini' : i === 1 ? 'Besok' : 'Prakiraan'}</div>
               </div>
-              <span class="day-badge ${isWeekend ? 'badge-libur' : 'badge-kerja'}">
-                ${isWeekend ? '🏖️ Libur / Weekend' : '💼 Hari Kerja'}
-              </span>
+              <span class="day-badge ${badgeClass}">${badgeText}</span>
             </div>
             <div class="day-weather">
               <div class="weather-emoji">${info.icon}</div>
@@ -674,7 +694,6 @@
           fetchWeather(lat, lon, name);
         },
         () => {
-          // Fallback: Makassar
           setStatus('Izin lokasi ditolak/gagal. Menampilkan Makassar — bisa diganti lewat "Cari Kota".');
           const fallback = { lat: -5.1477, lon: 119.4327, name: 'Makassar (default)' };
           fetchWeather(fallback.lat, fallback.lon, fallback.name);
