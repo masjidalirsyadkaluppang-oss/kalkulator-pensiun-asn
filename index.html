@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Toolkit ASN: Quote, Roda Hadiah, Pensiun & Cuaca</title>
+  <title>Toolkit ASN: Quote, Roda, Cerita, Pensiun & Cuaca</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -15,7 +15,7 @@
     }
     .container { max-width: 480px; margin: 0 auto; }
     h1 {
-      font-size: 1.32rem;
+      font-size: 1.3rem;
       text-align: center;
       color: #fff;
       margin-bottom: 18px;
@@ -184,17 +184,8 @@
       text-align: center;
       background: linear-gradient(180deg, #ffffff 0%, #f7f5ff 100%);
     }
-    .wheel-title {
-      font-size: 1.08rem;
-      font-weight: 700;
-      color: #2d3748;
-      margin-bottom: 6px;
-    }
-    .wheel-sub {
-      font-size: 0.8rem;
-      color: #718096;
-      margin-bottom: 14px;
-    }
+    .wheel-title { font-size: 1.08rem; font-weight: 700; color: #2d3748; margin-bottom: 6px; }
+    .wheel-sub { font-size: 0.8rem; color: #718096; margin-bottom: 14px; }
     .wheel-wrap {
       position: relative;
       width: 280px;
@@ -206,8 +197,7 @@
       top: -8px;
       left: 50%;
       transform: translateX(-50%);
-      width: 0;
-      height: 0;
+      width: 0; height: 0;
       border-left: 14px solid transparent;
       border-right: 14px solid transparent;
       border-top: 26px solid #e53e3e;
@@ -215,8 +205,7 @@
       z-index: 3;
     }
     #wheelCanvas {
-      width: 280px;
-      height: 280px;
+      width: 280px; height: 280px;
       border-radius: 50%;
       box-shadow: 0 8px 24px rgba(102, 126, 234, 0.35), inset 0 0 0 6px #fff;
       display: block;
@@ -250,11 +239,7 @@
       transition: transform 0.15s, opacity 0.2s;
     }
     .spin-btn:active { transform: scale(0.98); }
-    .spin-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-      transform: none;
-    }
+    .spin-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
     .prize-banner {
       margin-top: 14px;
       padding: 14px;
@@ -279,11 +264,7 @@
       0% { transform: scale(0.85); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
-    .wheel-tools {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-    }
+    .wheel-tools { display: flex; gap: 8px; margin-top: 12px; }
     .prize-editor {
       display: none;
       margin-top: 14px;
@@ -306,10 +287,116 @@
       background: #fff;
       margin-bottom: 8px;
     }
-    .prize-editor .hint {
-      font-size: 0.75rem;
-      color: #718096;
+    .prize-editor .hint { font-size: 0.75rem; color: #718096; margin-bottom: 8px; }
+
+    /* Story Game Card */
+    .story-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f0fff4 100%);
+      border-top: 4px solid #38a169;
+    }
+    .story-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .story-title { font-size: 1.08rem; font-weight: 700; color: #22543d; }
+    .story-score {
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #c6f6d5;
+      color: #22543d;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .theme-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .theme-btn {
+      border: 2px solid #e2e8f0;
+      background: #fff;
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .theme-btn:active { transform: scale(0.97); border-color: #38a169; background: #f0fff4; }
+    .theme-emoji { font-size: 1.6rem; margin-bottom: 6px; display: block; }
+    .theme-name { font-size: 0.88rem; font-weight: 700; color: #2d3748; margin-bottom: 4px; line-height: 1.25; }
+    .theme-desc { font-size: 0.72rem; color: #718096; line-height: 1.35; }
+
+    .story-box { display: none; }
+    .story-box.show { display: block; animation: popIn 0.25s ease; }
+    .story-scene {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .story-emoji-big {
+      font-size: 2.6rem;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .story-text {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: #2d3748;
+    }
+    .choice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: 10px;
+      border: 2px solid #cbd5e0;
+      background: #fff;
+      color: #2d3748;
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .choice-btn:active { transform: scale(0.98); border-color: #38a169; background: #f0fff4; }
+    .story-ending {
+      background: #fefcbf;
+      border: 2px dashed #d69e2e;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .ending-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #744210;
       margin-bottom: 8px;
+    }
+    .ending-text {
+      font-size: 0.92rem;
+      color: #744210;
+      line-height: 1.55;
+      margin-bottom: 10px;
+    }
+    .ending-moral {
+      font-size: 0.8rem;
+      color: #975a16;
+      font-style: italic;
+      background: rgba(255,255,255,0.55);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
     }
 
     /* Weather section */
@@ -354,11 +441,8 @@
       cursor: pointer;
     }
     .btn-small:active { transform: scale(0.98); }
-    .btn-small.primary {
-      background: #667eea;
-      border-color: #667eea;
-      color: #fff;
-    }
+    .btn-small.primary { background: #667eea; border-color: #667eea; color: #fff; }
+    .btn-small.green { background: #38a169; border-color: #38a169; color: #fff; }
     .city-search { display: none; gap: 8px; margin-bottom: 12px; }
     .city-search.show { display: flex; }
     .city-search input {
@@ -417,12 +501,7 @@
     .badge-kerja { background: #e6fffa; color: #2c7a7b; }
     .badge-libur { background: #feebc8; color: #c05621; }
     .badge-holiday { background: #e9d8fd; color: #6b46c1; }
-    .day-weather {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
+    .day-weather { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
     .weather-emoji { font-size: 1.7rem; line-height: 1; }
     .weather-desc { flex: 1; }
     .weather-main { font-weight: 600; font-size: 0.9rem; color: #2d3748; }
@@ -447,9 +526,9 @@
 </head>
 <body>
   <div class="container">
-    <h1>🧰 Toolkit ASN: Quote, Roda, Pensiun & Cuaca</h1>
+    <h1>🧰 Toolkit ASN: Quote, Roda, Cerita & Cuaca</h1>
 
-    <!-- 1. KARTU QUOTE HARIAN -->
+    <!-- 1. QUOTE HARIAN -->
     <div class="card quote-card">
       <div class="quote-top">
         <div class="quote-title">💬 Quote ASN Hari Ini</div>
@@ -463,7 +542,7 @@
       </div>
     </div>
 
-    <!-- 2. KARTU RODA PUTAR HADIAH -->
+    <!-- 2. RODA PUTAR -->
     <div class="card wheel-card">
       <div class="wheel-title">🎡 Roda Putar Keberuntungan</div>
       <div class="wheel-sub">Tekan putar, tunggu berhenti, dan klaim hadiahmu!</div>
@@ -479,7 +558,7 @@
       <div class="prize-banner" id="prizeBanner">
         🎉 Selamat! Kamu dapat:
         <span id="prizeText" style="display:block; font-size:1.15rem; margin-top:4px;">—</span>
-        <span class="prize-sub" id="prizeSub">Bagikan ke grup kantor atau simpan buat penyemangat!</span>
+        <span class="prize-sub">Bagikan ke grup kantor atau simpan buat penyemangat!</span>
         <button class="btn-small primary" style="margin-top:10px; width:100%;" onclick="sharePrize()">📤 Bagikan Hadiah</button>
       </div>
 
@@ -489,13 +568,31 @@
       </div>
 
       <div class="prize-editor" id="prizeEditor">
-        <div class="hint">Tulis tepat <strong>8 baris</strong> (satu hadiah per baris). Berguna untuk doorprize acara kantor.</div>
+        <div class="hint">Tulis tepat <strong>8 baris</strong> (satu hadiah per baris).</div>
         <textarea id="prizeInput" rows="8"></textarea>
         <button class="btn-small primary" style="width:100%;" onclick="savePrizes()">💾 Simpan Hadiah</button>
       </div>
     </div>
 
-    <!-- 3. KARTU PENSIUN -->
+    <!-- 3. CERITA PILIHAN ASN -->
+    <div class="card story-card">
+      <div class="story-header">
+        <div class="story-title">🎮 Cerita Pilihan ASN</div>
+        <div class="story-score" id="storyScore" style="display:none;">⭐ Reputasi: 0</div>
+      </div>
+
+      <!-- Pilih Tema -->
+      <div id="themeSelector">
+        <div class="theme-grid" id="themeGrid"></div>
+      </div>
+
+      <!-- Area Bermain Cerita -->
+      <div class="story-box" id="storyBox">
+        <div id="storyContent"></div>
+      </div>
+    </div>
+
+    <!-- 4. KALKULATOR PENSIUN -->
     <div class="card">
       <label for="lahir">Tanggal Lahir</label>
       <input type="date" id="lahir" max="2100-01-01">
@@ -513,7 +610,6 @@
       <div class="result" id="result">
         <div class="result-label">Perkiraan Tanggal Pensiun (BUP)</div>
         <div class="result-value big" id="tglPensiun">—</div>
-
         <div class="result-row">
           <div class="result-box">
             <div class="num" id="hariPensiun">—</div>
@@ -524,59 +620,44 @@
             <div class="lbl">Usia Saat Ini</div>
           </div>
         </div>
-
         <div class="result-label">Sisa Waktu Menuju Pensiun</div>
         <div class="countdown-grid">
-          <div class="countdown-item">
-            <div class="num" id="sisaTahun">0</div>
-            <div class="lbl">Tahun</div>
-          </div>
-          <div class="countdown-item">
-            <div class="num" id="sisaBulan">0</div>
-            <div class="lbl">Bulan</div>
-          </div>
-          <div class="countdown-item">
-            <div class="num" id="sisaHari">0</div>
-            <div class="lbl">Hari</div>
-          </div>
+          <div class="countdown-item"><div class="num" id="sisaTahun">0</div><div class="lbl">Tahun</div></div>
+          <div class="countdown-item"><div class="num" id="sisaBulan">0</div><div class="lbl">Bulan</div></div>
+          <div class="countdown-item"><div class="num" id="sisaHari">0</div><div class="lbl">Hari</div></div>
         </div>
-
         <div class="result-label" style="margin-top: 16px;">Total Sisa Hari</div>
         <div class="result-value" id="totalHari">—</div>
-
         <button class="share-btn" id="shareBtn" onclick="shareResult()">📤 Bagikan Hasil</button>
       </div>
     </div>
 
-    <!-- 4. KARTU CUACA -->
+    <!-- 5. CUACA -->
     <div class="card">
       <div class="weather-header">
         <div class="weather-title">🌤️ Cuaca 7 Hari ke Depan</div>
         <div class="loc-badge" id="locBadge">Mencari lokasi...</div>
       </div>
-
       <div class="weather-actions">
         <button class="btn-small primary" onclick="getGPSWeather()">📍 Pakai GPS</button>
         <button class="btn-small" onclick="toggleCitySearch()">🔍 Cari Kota</button>
       </div>
-
       <div class="city-search" id="citySearch">
         <input type="text" id="cityInput" placeholder="Contoh: Makassar, Jakarta..." />
         <button onclick="searchCityWeather()">Cek</button>
       </div>
-
       <div class="weather-status" id="weatherStatus">Memuat ramalan cuaca...</div>
       <div class="weather-list" id="weatherList"></div>
     </div>
 
     <div class="note">
-      ⚠️ Kalkulator pensiun adalah <strong>perkiraan</strong> berdasarkan BUP. Ketentuan resmi bisa berbeda — konfirmasi ke bagian kepegawaian.<br>
-      🌦️ Data cuaca dari Open-Meteo. Hari libur/cuti bersama mengikuti kalender nasional.
+      ⚠️ Kalkulator pensiun adalah <strong>perkiraan</strong> berdasarkan BUP.<br>
+      🌦️ Data cuaca dari Open-Meteo. Cerita interaktif 100% offline di HP Anda.
     </div>
   </div>
 
   <script>
-    /* ================= QUOTE HARIAN ASN / BerAKHLAK ================= */
+    /* ================= 1. QUOTE HARIAN ================= */
     const QUOTES = [
       { tag: '🤝 Berorientasi Pelayanan', text: 'Kerja ASN bukan sekadar absen pagi dan pulang sore, tapi memastikan warga pulang dengan senyum dan urusan beres.' },
       { tag: '🛡️ Akuntabel', text: 'Integritas diuji bukan saat ada yang mengawasi, tapi saat hanya Anda dan kata hati yang tahu.' },
@@ -608,51 +689,34 @@
       { tag: '🌟 Pelayanan', text: 'Warga bahagia, hati tenang, pulang kerja tidak bawa beban. Itu standar sukses hari ini.' },
       { tag: '👀 Kesehatan', text: 'Jangan lupa istirahat sejenak dari layar! Lihat jauh ke luar jendela, regangkan badan, lalu lanjut lagi.' }
     ];
-
     let currentQuoteIndex = 0;
-
     function getDailyQuoteIndex() {
       const now = new Date();
       const start = new Date(now.getFullYear(), 0, 0);
-      const diff = now - start;
-      const oneDay = 1000 * 60 * 60 * 24;
-      const dayOfYear = Math.floor(diff / oneDay);
+      const dayOfYear = Math.floor((now - start) / 86400000);
       return (dayOfYear + now.getFullYear()) % QUOTES.length;
     }
-
     function renderQuote(idx) {
       currentQuoteIndex = idx;
       const q = QUOTES[idx];
       document.getElementById('quoteText').textContent = `"${q.text}"`;
       document.getElementById('quoteBadge').textContent = q.tag;
-      const now = new Date();
-      document.getElementById('quoteDate').textContent = now.toLocaleDateString('id-ID', {
+      document.getElementById('quoteDate').textContent = new Date().toLocaleDateString('id-ID', {
         weekday: 'long', day: 'numeric', month: 'short', year: 'numeric'
       });
     }
-
     function nextQuote() {
-      const nextIdx = (currentQuoteIndex + 1 + Math.floor(Math.random() * (QUOTES.length - 1))) % QUOTES.length;
-      renderQuote(nextIdx === currentQuoteIndex ? (currentQuoteIndex + 1) % QUOTES.length : nextIdx);
+      renderQuote((currentQuoteIndex + 1) % QUOTES.length);
     }
-
     function shareQuote() {
       const q = QUOTES[currentQuoteIndex];
       const text = `💬 Quote ASN Hari Ini (${q.tag})\n\n"${q.text}"\n\n— Toolkit ASN`;
-      if (navigator.share) {
-        navigator.share({ title: 'Quote ASN Harian', text }).catch(() => {});
-      } else {
-        navigator.clipboard.writeText(text).then(() => {
-          alert('Quote berhasil disalin!');
-        }).catch(() => {
-          alert('Salin manual:\n\n' + text);
-        });
-      }
+      if (navigator.share) navigator.share({ title: 'Quote ASN', text }).catch(() => {});
+      else navigator.clipboard.writeText(text).then(() => alert('Quote disalin!'));
     }
-
     renderQuote(getDailyQuoteIndex());
 
-    /* ================= RODA PUTAR HADIAH ================= */
+    /* ================= 2. RODA PUTAR ================= */
     const PRIZE_KEY = 'rodaHadiahASN';
     const DEFAULT_PRIZES = [
       '☕ Traktir Kopi Teman',
@@ -664,16 +728,9 @@
       '🎁 Doorprize Spesial',
       '🍀 Keberuntungan BerAKHLAK'
     ];
-
-    const WHEEL_COLORS = [
-      '#667eea', '#ed8936', '#38b2ac', '#e53e3e',
-      '#805ad5', '#d69e2e', '#3182ce', '#dd6b20'
-    ];
-
+    const WHEEL_COLORS = ['#667eea','#ed8936','#38b2ac','#e53e3e','#805ad5','#d69e2e','#3182ce','#dd6b20'];
     let prizes = [...DEFAULT_PRIZES];
-    let wheelRotation = 0;
-    let isSpinning = false;
-    let lastWonPrize = '';
+    let wheelRotation = 0, isSpinning = false, lastWonPrize = '';
 
     const canvas = document.getElementById('wheelCanvas');
     const ctx = canvas.getContext('2d');
@@ -686,199 +743,432 @@
     function loadPrizes() {
       try {
         const saved = JSON.parse(localStorage.getItem(PRIZE_KEY) || 'null');
-        if (Array.isArray(saved) && saved.length === 8) {
-          prizes = saved;
-        }
+        if (Array.isArray(saved) && saved.length === 8) prizes = saved;
       } catch {}
       prizeInput.value = prizes.join('\n');
     }
-
     function drawWheel() {
-      const size = 560;
-      const cx = size / 2;
-      const cy = size / 2;
-      const radius = size / 2 - 12;
-      const slices = prizes.length;
-      const sliceAngle = (Math.PI * 2) / slices;
-
+      const size = 560, cx = size/2, cy = size/2, radius = size/2 - 12;
+      const slices = prizes.length, sliceAngle = (Math.PI * 2) / slices;
       ctx.clearRect(0, 0, size, size);
-
-      // Outer ring
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius + 6, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffffff';
-      ctx.fill();
-
+      ctx.beginPath(); ctx.arc(cx, cy, radius + 6, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
       for (let i = 0; i < slices; i++) {
-        const start = i * sliceAngle;
-        const end = start + sliceAngle;
-        const mid = start + sliceAngle / 2;
-
-        // Slice
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.arc(cx, cy, radius, start, end);
-        ctx.closePath();
-        ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.75)';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-
-        // Text
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(mid);
-        ctx.textAlign = 'right';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 26px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif';
-
-        let label = prizes[i];
-        if (label.length > 19) label = label.slice(0, 18) + '…';
-        ctx.fillText(label, radius - 26, 0);
-        ctx.restore();
+        const start = i * sliceAngle, end = start + sliceAngle, mid = start + sliceAngle / 2;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, radius, start, end); ctx.closePath();
+        ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length]; ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(mid);
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 26px -apple-system, Segoe UI, Roboto, sans-serif';
+        let label = prizes[i].length > 19 ? prizes[i].slice(0, 18) + '…' : prizes[i];
+        ctx.fillText(label, radius - 26, 0); ctx.restore();
       }
-
-      // Center hub
-      ctx.beginPath();
-      ctx.arc(cx, cy, 38, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffffff';
-      ctx.fill();
-      ctx.strokeStyle = '#667eea';
-      ctx.lineWidth = 6;
-      ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, 38, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+      ctx.strokeStyle = '#667eea'; ctx.lineWidth = 6; ctx.stroke();
     }
-
-    function updateCanvasRotation() {
-      canvas.style.transform = `rotate(${wheelRotation}rad)`;
-    }
-
+    function updateCanvasRotation() { canvas.style.transform = `rotate(${wheelRotation}rad)`; }
     function spinWheel() {
       if (isSpinning) return;
-      isSpinning = true;
-      spinBtn.disabled = true;
-      spinBtn.textContent = '🎲 Berputar...';
+      isSpinning = true; spinBtn.disabled = true; spinBtn.textContent = '🎲 Berputar...';
       prizeBanner.classList.remove('show');
-
-      const slices = prizes.length;
-      const sliceAngle = (Math.PI * 2) / slices;
-
-      const extraTurns = 6 + Math.random() * 3; // 6–9 putaran
-      const randomOffset = Math.random() * Math.PI * 2;
+      const extraTurns = 6 + Math.random() * 3;
       const startRotation = wheelRotation;
-      const totalDelta = extraTurns * Math.PI * 2 + randomOffset;
-      const targetRotation = startRotation + totalDelta;
-
-      const duration = 4200;
-      const startTime = performance.now();
-
+      const totalDelta = extraTurns * Math.PI * 2 + Math.random() * Math.PI * 2;
+      const duration = 4200, startTime = performance.now();
       function animate(now) {
-        const elapsed = now - startTime;
-        const t = Math.min(elapsed / duration, 1);
-        // easeOutQuart
+        const t = Math.min((now - startTime) / duration, 1);
         const eased = 1 - Math.pow(1 - t, 4);
         wheelRotation = startRotation + totalDelta * eased;
         updateCanvasRotation();
-
-        if (t < 1) {
-          requestAnimationFrame(animate);
-        } else {
-          wheelRotation = targetRotation % (Math.PI * 2);
+        if (t < 1) requestAnimationFrame(animate);
+        else {
+          wheelRotation %= (Math.PI * 2);
           updateCanvasRotation();
           determineWinner();
         }
       }
-
       requestAnimationFrame(animate);
     }
-
     function determineWinner() {
-      const slices = prizes.length;
-      const sliceAngle = (Math.PI * 2) / slices;
-
-      // Pointer berada di atas = -Math.PI/2 (atau 1.5 * Math.PI)
-      const pointerAngle = 1.5 * Math.PI;
-      let normalized = (pointerAngle - wheelRotation) % (Math.PI * 2);
+      const slices = prizes.length, sliceAngle = (Math.PI * 2) / slices;
+      let normalized = (1.5 * Math.PI - wheelRotation) % (Math.PI * 2);
       if (normalized < 0) normalized += Math.PI * 2;
-
       const winnerIndex = Math.floor(normalized / sliceAngle) % slices;
-      const prize = prizes[winnerIndex];
-      lastWonPrize = prize;
-
-      prizeTextEl.textContent = prize;
+      lastWonPrize = prizes[winnerIndex];
+      prizeTextEl.textContent = lastWonPrize;
       prizeBanner.classList.add('show');
-
-      // Efek suara kecil (opsional, aman kalau browser blokir)
       try {
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(660, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(1320, audioCtx.currentTime + 0.15);
-        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.4);
+        const ac = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ac.createOscillator(), g = ac.createGain();
+        osc.type = 'triangle'; osc.frequency.setValueAtTime(660, ac.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1320, ac.currentTime + 0.15);
+        g.gain.setValueAtTime(0.15, ac.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.4);
+        osc.connect(g); g.connect(ac.destination); osc.start(); osc.stop(ac.currentTime + 0.4);
       } catch {}
-
-      isSpinning = false;
-      spinBtn.disabled = false;
-      spinBtn.textContent = '🎡 PUTAR LAGI';
+      isSpinning = false; spinBtn.disabled = false; spinBtn.textContent = '🎡 PUTAR LAGI';
     }
-
     function sharePrize() {
       if (!lastWonPrize) return;
-      const text = `🎡 Roda Keberuntungan ASN\n\n🎉 Aku dapat: ${lastWonPrize}\n\nCoba juga di Toolkit ASN!`;
-      if (navigator.share) {
-        navigator.share({ title: 'Hadiah Roda Putar', text }).catch(() => {});
-      } else {
-        navigator.clipboard.writeText(text).then(() => alert('Hadiah disalin!')).catch(() => {
-          alert('Salin manual:\n\n' + text);
-        });
-      }
+      const text = `🎡 Roda Keberuntungan ASN\n\n🎉 Aku dapat: ${lastWonPrize}`;
+      if (navigator.share) navigator.share({ title: 'Hadiah Roda', text }).catch(() => {});
+      else navigator.clipboard.writeText(text).then(() => alert('Disalin!'));
     }
-
     function togglePrizeEditor() {
       prizeEditor.classList.toggle('show');
-      if (prizeEditor.classList.contains('show')) {
-        prizeInput.value = prizes.join('\n');
+      if (prizeEditor.classList.contains('show')) prizeInput.value = prizes.join('\n');
+    }
+    function savePrizes() {
+      const lines = prizeInput.value.split('\n').map(s => s.trim()).filter(Boolean);
+      if (lines.length !== 8) return alert('Isi tepat 8 baris hadiah.');
+      prizes = lines; localStorage.setItem(PRIZE_KEY, JSON.stringify(prizes));
+      drawWheel(); prizeEditor.classList.remove('show'); alert('Hadiah disimpan!');
+    }
+    function resetPrizes() {
+      prizes = [...DEFAULT_PRIZES]; localStorage.removeItem(PRIZE_KEY);
+      prizeInput.value = prizes.join('\n'); drawWheel();
+      prizeEditor.classList.remove('show'); alert('Dikembalikan ke default.');
+    }
+    loadPrizes(); drawWheel();
+
+    /* ================= 3. CERITA PILIHAN ASN ================= */
+    const STORIES = {
+      misteri: {
+        emoji: '🕵️',
+        title: 'Misteri Berkas Hilang',
+        desc: '5 menit sebelum rapat, berkas penting raib!',
+        start: 'm1',
+        nodes: {
+          m1: {
+            emoji: '📄💨',
+            text: 'Lima menit sebelum rapat pimpinan, berkas laporan anggaran yang sudah ditandatangani hilang dari meja Anda! Ruangan mulai sepi, jantung berdebar kencang. Apa yang Anda lakukan?',
+            choices: [
+              { text: '🔍 Geledah meja & mesin fotokopi terdekat', next: 'm2', score: 10 },
+              { text: '🧹 Tanya Pak Satpam & Bu Sari petugas kebersihan', next: 'm3', score: 10 },
+              { text: '😠 Panik dan tuduh rekan sebelah yang tadi lewat', next: 'm_bad1', score: -15 }
+            ]
+          },
+          m2: {
+            emoji: '📚',
+            text: 'Di bawah tumpukan koran tidak ada, tapi Anda ingat tadi sempat print draf dan melihat map rapat kemarin di laci. Waktu tinggal 3 menit!',
+            choices: [
+              { text: '🗄️ Cek laci terkunci — ternyata nyangkut di map kemarin!', next: 'm_best', score: 25 },
+              { text: '🖨️ Cetak ulang draf & jujur minta maaf ke pimpinan', next: 'm_ok', score: 15 },
+              { text: '✍️ Panik, foto tanda tangan lama lalu edit pakai aplikasi', next: 'm_bad2', score: -25 }
+            ]
+          },
+          m3: {
+            emoji: '🧹',
+            text: 'Bu Sari bilang tadi melihat tumpukan kertas jatuh di dekat dispenser, tapi lantainya basah kena tumpahan air. Bagaimana reaksi Anda?',
+            choices: [
+              { text: '🤝 Bantu Bu Sari pel lantai & selamatkan berkas basah', next: 'm_ok', score: 20 },
+              { text: '🏃 Ambil berkas saja tanpa bilang terima kasih', next: 'm_bad3', score: -5 }
+            ]
+          },
+          m_best: {
+            ending: true,
+            title: '🌟 Ending Terbaik: Pahlawan Anti Panik',
+            text: 'Berkas ditemukan utuh di map rapat kemarin! Anda masuk ruang rapat tepat waktu dengan napas sedikit terengah tapi senyum percaya diri. Pimpinan mengangguk kagum.',
+            moral: 'Tenang, teliti, dan tidak asal tuduh adalah wujud nyata sikap Akuntabel & Kompeten.'
+          },
+          m_ok: {
+            ending: true,
+            title: '✅ Ending Baik: Jujur & Profesional',
+            text: 'Berkas versi draf lecek, tapi Anda mengakuinya dengan jujur dan memaparkan data dengan jelas. Rapat tetap berjalan lancar dan tim menghargai kejujuranmu.',
+            moral: 'Kejujuran lebih dihargai daripada menutupi kesalahan kecil.'
+          },
+          m_bad1: {
+            ending: true,
+            title: '😅 Ending Kacau: Salah Tuduh',
+            text: 'Rekan sebelah kena tuduh, padahal berkas ternyata terselip di tas Anda sendiri. Satu ruangan heboh, kamu harus minta maaf sambil traktir gorengan.',
+            moral: 'Jangan ambil keputusan saat panik—Harmonis itu penting.'
+          },
+          m_bad2: {
+            ending: true,
+            title: '💀 Ending Horor: Palsu Tanda Tangan',
+            text: 'Hasil edit terlihat mencurigakan! Inspektorat memeriksa dokumen dan kamu langsung dipanggil. Untung ini cuma cerita di game—jangan ditiru ya 😅',
+            moral: 'Akuntabel berarti tidak memalsukan dokumen, sekecil apa pun masalahnya.'
+          },
+          m_bad3: {
+            ending: true,
+            title: '😐 Ending Biasa: Kurang Etika',
+            text: 'Berkas selamat, rapat lancar. Tapi Bu Sari cemberut seharian karena merasa tidak dihargai setelah membantu.',
+            moral: 'Sekecil ucapan terima kasih bisa menjaga Harmonis di kantor.'
+          }
+        }
+      },
+
+      dinas: {
+        emoji: '🌧️',
+        title: 'Dinas Luar Kota',
+        desc: 'Bus mogok & hujan deras, surat dinas harus sampai!',
+        start: 'd1',
+        nodes: {
+          d1: {
+            emoji: '🚌🌧️',
+            text: 'Kamu ditugaskan antar surat dinas penting ke kecamatan pelosok. Di tengah jalan, bus mogok dan hujan deras turun! Waktu terus berjalan.',
+            choices: [
+              { text: '☕ Tunggu bus lain sambil ngopi di warung dekat terminal', next: 'd2', score: 5 },
+              { text: '🛵 Sewa ojek payung nekat tembus hujan', next: 'd3', score: -5 },
+              { text: '💪 Bantu dorong bus bareng penumpang lain', next: 'd4', score: 15 }
+            ]
+          },
+          d2: {
+            emoji: '🚌👵',
+            text: 'Bus berikutnya datang penuh sesak! Seorang nenek membawa keranjang besar berdiri terhuyung-huyung di dekat pintu.',
+            choices: [
+              { text: '🪑 Beri tempat dudukmu & bantu pegang keranjangnya', next: 'd_best', score: 25 },
+              { text: '😴 Pura-pura tidur biar tidak disuruh berdiri', next: 'd_bad1', score: -15 }
+            ]
+          },
+          d3: {
+            emoji: '🛵💦',
+            text: 'Ojek payung melaju kencang. Di tikungan licin, ban selip dan tas berisi surat hampir masuk selokan!',
+            choices: [
+              { text: '🛡️ Selamatkan tas surat dulu, badan basah tak masalah', next: 'd_ok', score: 20 },
+              { text: '😤 Marah-marah minta ganti rugi ke tukang ojek', next: 'd_bad2', score: -10 }
+            ]
+          },
+          d4: {
+            emoji: '🚌💨',
+            text: 'Bus akhirnya menyala! Supir berterima kasih dan menawarkan jalur tikus bebas macet menuju kecamatan.',
+            choices: [
+              { text: '😊 Terima tawaran & ngobrol santai sepanjang jalan', next: 'd_ok', score: 15 },
+              { text: '🤨 Menolak karena takut ditanya macam-macam', next: 'd2', score: 0 }
+            ]
+          },
+          d_best: {
+            ending: true,
+            title: '🌟 Ending Terbaik: Ksatria Ojek & Nenek',
+            text: 'Ternyata nenek itu adalah ibu camat yang sedang pulang! Sesampai di kantor kecamatan, surat diterima dengan senyum lebar dan kamu ditraktir makan siang.',
+            moral: 'Berorientasi Pelayanan berarti membantu siapa pun tanpa pamrih—dan keberuntungan sering menyusul.'
+          },
+          d_ok: {
+            ending: true,
+            title: '✅ Ending Baik: Selamat Sampai Tujuan',
+            text: 'Baju basah kuyup, rambut acak-acakan, tapi surat dinas tiba dengan selamat dan pelayanan berjalan tepat waktu.',
+            moral: 'Kompeten & Adaptif bukan soal kondisi selalu nyaman, tapi tetap tuntas saat keadaan sulit.'
+          },
+          d_bad1: {
+            ending: true,
+            title: '☔ Ending Memalukan: Tidur Palsu Ketahuan',
+            text: 'Saat membuka mata, nenek itu ternyata sedang menatap tajam—dan beliau pengawas dari provinsi! Kamu cuma bisa senyum kecut 😂',
+            moral: 'Harmonis dimulai dari empati kecil terhadap sesama di sekitar kita.'
+          },
+          d_bad2: {
+            ending: true,
+            title: '💥 Ending Ribet: Drama di Jalanan',
+            text: 'Keributan menarik perhatian warga. Surat basah, dompet tipis buat ganti rugi, dan kamu sampai telat satu jam.',
+            moral: 'Kendalikan emosi saat kondisi tidak sesuai rencana.'
+          }
+        }
+      },
+
+      digital: {
+        emoji: '🚀',
+        title: 'Misi Digitalisasi',
+        desc: 'Bujuk senior yang anti teknologi pakai Excel!',
+        start: 'g1',
+        nodes: {
+          g1: {
+            emoji: '💻📋',
+            text: 'Kamu ingin mengganti buku absen & rekap manual dengan Google Sheets. Tapi Pak Budi (senior) bersikeras: "Kertas itu lebih berkah dan anti ribet!"',
+            choices: [
+              { text: '☕ Ajak Pak Budi ngopi dulu & dengarkan alasannya', next: 'g2', score: 15 },
+              { text: '📜 Suruh Pak Budi wajib ikut pelatihan pakai surat perintah', next: 'g_bad1', score: -15 },
+              { text: '🤫 Diam-diam pakai sistem baru tanpa bilang siapa-siapa', next: 'g3', score: 0 }
+            ]
+          },
+          g2: {
+            emoji: '👨‍💻👴',
+            text: 'Ternyata Pak Budi takut salah klik dan malu bertanya ke junior. Dia juga khawatir data hilang saat listrik mati. Solusinya?',
+            choices: [
+              { text: '📘 Buatkan panduan 1 halaman bergambar & ajari pelan-pelan', next: 'g_best', score: 25 },
+              { text: '😏 Bilang "Gampang kok Pak, masa gitu aja gak bisa?"', next: 'g_bad2', score: -15 }
+            ]
+          },
+          g3: {
+            emoji: '📊😵',
+            text: 'Sistem jalan 2 hari, tapi saat rekap akhir bulan semua bingung karena ada data ganda dan salah input!',
+            choices: [
+              { text: '🤝 Tarik napas, minta maaf & bantu migrasi data bareng tim', next: 'g_ok', score: 15 },
+              { text: '📡 Salahkan koneksi internet kantor yang lemot', next: 'g_bad2', score: -10 }
+            ]
+          },
+          g_best: {
+            ending: true,
+            title: '🌟 Ending Terbaik: Jembatan Digital BerAKHLAK',
+            text: 'Pak Budi akhirnya jago pakai rumus Excel! Rekap bulanan selesai dalam 10 menit. Dia bahkan mengajarkan rekan lain sambil tersenyum bangga.',
+            moral: 'Kolaboratif & Harmonis: teknologi hanya alat, yang utama cara menghargai rekan kerja.'
+          },
+          g_ok: {
+            ending: true,
+            title: '✅ Ending Baik: Belajar dari Kekacauan',
+            text: 'Tim lembur bareng 2 jam buat benerin data. Capek, tapi setelah itu semua sepakat bikin SOP input yang lebih rapi.',
+            moral: 'Adaptif berarti berani mengakui kekurangan dan memperbaikinya bersama.'
+          },
+          g_bad1: {
+            ending: true,
+            title: '😬 Ending Canggung: Perang Dingin Meja Sebelah',
+            text: 'Sistem terpasang, tapi Pak Budi ngambek seminggu penuh dan tak mau menerima bantuanmu. Suasana meja sebelah jadi beku.',
+            moral: 'Perubahan butuh pendekatan manusiawi, bukan paksaan.'
+          },
+          g_bad2: {
+            ending: true,
+            title: '💀 Ending Kacau: Kantor Chaos',
+            text: 'Semua data kacau balau, atasan ikut turun tangan, dan kamu jadi orang pertama yang disuruh benerin sampai magrib.',
+            moral: 'Jangan meremehkan perasaan rekan kerja saat membawa perubahan.'
+          }
+        }
+      },
+
+      kantin: {
+        emoji: '🍜',
+        title: 'Arisan & Gosip Kantin',
+        desc: 'Gosip mutasi heboh, eh ada teman lupa bawa dompet!',
+        start: 'k1',
+        nodes: {
+          k1: {
+            emoji: '🍽️🗣️',
+            text: 'Jam makan siang, rekan-rekan di kantin heboh membicarakan isu mutasi pejabat. Tiba-tiba Rina sadar dompetnya ketinggalan di rumah dan tampak kebingungan.',
+            choices: [
+              { text: '💳 Talangi makan siang Rina dulu', next: 'k2', score: 15 },
+              { text: '👂 Ikut nimbrung heboh biar dianggap seru', next: 'k_bad1', score: -10 },
+              { text: '💡 Ajak Rina & teman-teman diskusi ide perbaikan pelayanan', next: 'k_best', score: 25 }
+            ]
+          },
+          k2: {
+            emoji: '🧋',
+            text: 'Rina berjanji ganti uang besok. Besoknya dia lupa bawa uang, tapi malah traktir semua orang es teh di kantin!',
+            choices: [
+              { text: '🤫 Ingatkan baik-baik secara pribadi', next: 'k_ok', score: 15 },
+              { text: '📱 Sindir dia di grup WhatsApp kantor', next: 'k_bad2', score: -15 }
+            ]
+          },
+          k_best: {
+            ending: true,
+            title: '🌟 Ending Terbaik: Pemimpin Informal yang Asik',
+            text: 'Obrolan makan siang berubah jadi sesi curah gagasan! Usulanmu tentang loket cepat diterima atasan. Kantin pun jadi tempat lahirnya ide brilian.',
+            moral: 'Kolaboratif bisa dimulai sambil makan siang, tanpa gosip yang merusak suasana.'
+          },
+          k_ok: {
+            ending: true,
+            title: '✅ Ending Baik: Sahabat Kantor Sejati',
+            text: 'Rina malu setengah mati lalu besoknya traktir kamu es teh manis. Pertemanan makin erat, saling percaya terjaga.',
+            moral: 'Menegur dengan cara santun menjaga Harmonis tanpa mempermalukan orang.'
+          },
+          k_bad1: {
+            ending: true,
+            title: '🗣️ Ending Kurang Enak: Bumbu Gosip',
+            text: 'Isu gosip makin liar dan melebar ke mana-mana. Atasan kebetulan lewat di belakang dan menegur kalian soal etika bicara di kantor.',
+            moral: 'Loyal berarti menjaga nama baik kantor, termasuk saat ngobrol santai.'
+          },
+          k_bad2: {
+            ending: true,
+            title: '🤦 Ending Drama: Perang di Grup WA',
+            text: 'Grup WhatsApp kantor langsung heboh! Padahal masalahnya cuma es teh dan uang 20 ribu yang besoknya juga dibayar. Duh.',
+            moral: 'Selesaikan masalah kecil secara langsung dan pribadi.'
+          }
+        }
       }
+    };
+
+    let currentStoryKey = null;
+    let storyScore = 0;
+
+    const themeGrid = document.getElementById('themeGrid');
+    const themeSelector = document.getElementById('themeSelector');
+    const storyBox = document.getElementById('storyBox');
+    const storyContent = document.getElementById('storyContent');
+    const storyScoreEl = document.getElementById('storyScore');
+
+    function renderThemeSelector() {
+      themeSelector.style.display = 'block';
+      storyBox.classList.remove('show');
+      storyScoreEl.style.display = 'none';
+      themeGrid.innerHTML = '';
+      Object.keys(STORIES).forEach(key => {
+        const s = STORIES[key];
+        const btn = document.createElement('button');
+        btn.className = 'theme-btn';
+        btn.onclick = () => startStory(key);
+        btn.innerHTML = `
+          <span class="theme-emoji">${s.emoji}</span>
+          <div class="theme-name">${s.title}</div>
+          <div class="theme-desc">${s.desc}</div>
+        `;
+        themeGrid.appendChild(btn);
+      });
     }
 
-    function savePrizes() {
-      const lines = prizeInput.value
-        .split('\n')
-        .map(s => s.trim())
-        .filter(Boolean);
+    function startStory(key) {
+      currentStoryKey = key;
+      storyScore = 0;
+      themeSelector.style.display = 'none';
+      storyBox.classList.add('show');
+      storyScoreEl.style.display = 'inline-block';
+      storyScoreEl.textContent = '⭐ Reputasi: 0';
+      renderNode(STORIES[key].start);
+    }
 
-      if (lines.length !== 8) {
-        alert('Mohon isi tepat 8 baris hadiah (satu hadiah per baris).');
+    function renderNode(nodeId) {
+      const story = STORIES[currentStoryKey];
+      const node = story.nodes[nodeId];
+      if (!node) return;
+
+      if (node.ending) {
+        const finalScore = storyScore + (node.scoreBonus || 0);
+        storyScoreEl.textContent = `⭐ Reputasi: ${finalScore}`;
+        storyContent.innerHTML = `
+          <div class="story-ending">
+            <div style="font-size:2.2rem; margin-bottom:6px;">🏁</div>
+            <div class="ending-title">${node.title}</div>
+            <div class="ending-text">${node.text}</div>
+            <div class="ending-moral">💡 Moral: ${node.moral}</div>
+            <div style="font-size:0.8rem; color:#975a16; font-weight:700;">Total Skor Reputasi: ${finalScore}</div>
+          </div>
+          <div class="choice-list">
+            <button class="choice-btn" style="text-align:center;" onclick="shareStoryEnding('${node.title}','${finalScore}')">📤 Bagikan Akhir Cerita</button>
+            <button class="choice-btn" style="text-align:center;" onclick="startStory('${currentStoryKey}')">🔄 Main Lagi Tema Ini</button>
+            <button class="choice-btn" style="text-align:center;" onclick="renderThemeSelector()">📚 Pilih Tema Lain</button>
+          </div>
+        `;
         return;
       }
-      prizes = lines;
-      localStorage.setItem(PRIZE_KEY, JSON.stringify(prizes));
-      drawWheel();
-      prizeEditor.classList.remove('show');
-      alert('Hadiah berhasil disimpan!');
+
+      storyScoreEl.textContent = `⭐ Reputasi: ${storyScore}`;
+      let choicesHtml = '';
+      node.choices.forEach((c, idx) => {
+        const encodedText = encodeURIComponent(c.text);
+        choicesHtml += `<button class="choice-btn" onclick="chooseStory('${c.next}', ${c.score})">${c.text}</button>`;
+      });
+
+      storyContent.innerHTML = `
+        <div class="story-scene">
+          <div class="story-emoji-big">${node.emoji}</div>
+          <div class="story-text">${node.text}</div>
+        </div>
+        <div class="choice-list">${choicesHtml}</div>
+        <div style="margin-top:10px;">
+          <button class="btn-small" style="width:100%;" onclick="renderThemeSelector()">↩️ Kembali Pilih Tema</button>
+        </div>
+      `;
     }
 
-    function resetPrizes() {
-      prizes = [...DEFAULT_PRIZES];
-      localStorage.removeItem(PRIZE_KEY);
-      prizeInput.value = prizes.join('\n');
-      drawWheel();
-      prizeEditor.classList.remove('show');
-      alert('Hadiah dikembalikan ke default.');
+    function chooseStory(nextNode, scoreDelta) {
+      storyScore += scoreDelta;
+      renderNode(nextNode);
     }
 
-    loadPrizes();
-    drawWheel();
+    function shareStoryEnding(title, score) {
+      const text = `🎮 Cerita Pilihan ASN\n\n🏁 Akhir Cerita: ${title}\n⭐ Skor Reputasi: ${score}\n\nCoba main juga di Toolkit ASN!`;
+      if (navigator.share) navigator.share({ title: 'Akhir Cerita ASN', text }).catch(() => {});
+      else navigator.clipboard.writeText(text).then(() => alert('Akhir cerita disalin!'));
+    }
 
-    /* ================= KALKULATOR PENSIUN ================= */
+    renderThemeSelector();
+
+    /* ================= 4. KALKULATOR PENSIUN ================= */
     const STORAGE_KEY = 'kalkulatorPensiunASN';
     const lahirEl = document.getElementById('lahir');
     const bupInputs = document.querySelectorAll('input[name="bup"]');
@@ -906,25 +1196,18 @@
     function hitung() {
       const lahirVal = lahirEl.value;
       const bup = parseInt(document.querySelector('input[name="bup"]:checked').value);
-
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ lahir: lahirVal, bup }));
-
       if (!lahirVal) {
         resultEl.classList.remove('show');
         shareBtn.classList.remove('show');
         return;
       }
-
       const lahir = new Date(lahirVal + 'T00:00:00');
-      const now = new Date();
-      now.setHours(0, 0, 0, 0);
-
+      const now = new Date(); now.setHours(0, 0, 0, 0);
       const pensiun = new Date(lahir);
       pensiun.setFullYear(pensiun.getFullYear() + bup);
-
       const fmt = (d) => d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
       const hari = pensiun.toLocaleDateString('id-ID', { weekday: 'long' });
-
       document.getElementById('tglPensiun').textContent = fmt(pensiun);
       document.getElementById('hariPensiun').textContent = hari;
 
@@ -933,43 +1216,29 @@
       let usiaHari = now.getDate() - lahir.getDate();
       if (usiaHari < 0) {
         usiaBulan--;
-        const lastDayPrev = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
-        usiaHari += lastDayPrev;
+        usiaHari += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
       }
-      if (usiaBulan < 0) {
-        usiaTahun--;
-        usiaBulan += 12;
-      }
+      if (usiaBulan < 0) { usiaTahun--; usiaBulan += 12; }
       document.getElementById('usiaSaatIni').textContent = `${usiaTahun} th ${usiaBulan} bl`;
 
       if (pensiun <= now) {
-        document.getElementById('sisaTahun').textContent = '0';
-        document.getElementById('sisaBulan').textContent = '0';
-        document.getElementById('sisaHari').textContent = '0';
+        ['sisaTahun','sisaBulan','sisaHari'].forEach(id => document.getElementById(id).textContent = '0');
         document.getElementById('totalHari').textContent = 'Sudah mencapai BUP';
       } else {
         let sisaTahun = pensiun.getFullYear() - now.getFullYear();
         let sisaBulan = pensiun.getMonth() - now.getMonth();
         let sisaHari = pensiun.getDate() - now.getDate();
-
         if (sisaHari < 0) {
           sisaBulan--;
-          const lastDayPrev = new Date(pensiun.getFullYear(), pensiun.getMonth(), 0).getDate();
-          sisaHari += lastDayPrev;
+          sisaHari += new Date(pensiun.getFullYear(), pensiun.getMonth(), 0).getDate();
         }
-        if (sisaBulan < 0) {
-          sisaTahun--;
-          sisaBulan += 12;
-        }
-
+        if (sisaBulan < 0) { sisaTahun--; sisaBulan += 12; }
         document.getElementById('sisaTahun').textContent = sisaTahun;
         document.getElementById('sisaBulan').textContent = sisaBulan;
         document.getElementById('sisaHari').textContent = sisaHari;
-
-        const totalHari = Math.ceil((pensiun - now) / (1000 * 60 * 60 * 24));
+        const totalHari = Math.ceil((pensiun - now) / 86400000);
         document.getElementById('totalHari').textContent = totalHari.toLocaleString('id-ID') + ' hari';
       }
-
       resultEl.classList.add('show');
       shareBtn.classList.add('show');
     }
@@ -981,29 +1250,16 @@
       const sisaBl = document.getElementById('sisaBulan').textContent;
       const sisaHr = document.getElementById('sisaHari').textContent;
       const total = document.getElementById('totalHari').textContent;
-
-      const text = `🧮 Perkiraan Pensiun Saya\n\n📅 Tanggal BUP: ${tgl}\n📆 Hari: ${hari}\n⏳ Sisa: ${sisaTh} tahun ${sisaBl} bulan ${sisaHr} hari\n📊 Total: ${total}\n\nDihitung dengan Kalkulator Pensiun ASN`;
-
-      if (navigator.share) {
-        navigator.share({ title: 'Kalkulator Pensiun ASN', text }).catch(() => {});
-      } else {
-        navigator.clipboard.writeText(text).then(() => {
-          alert('Hasil disalin ke clipboard!');
-        }).catch(() => {
-          alert('Bagikan manual:\n\n' + text);
-        });
-      }
+      const text = `🧮 Perkiraan Pensiun Saya\n\n📅 Tanggal BUP: ${tgl}\n📆 Hari: ${hari}\n⏳ Sisa: ${sisaTh} tahun ${sisaBl} bulan ${sisaHr} hari\n📊 Total: ${total}`;
+      if (navigator.share) navigator.share({ title: 'Kalkulator Pensiun ASN', text }).catch(() => {});
+      else navigator.clipboard.writeText(text).then(() => alert('Hasil disalin!'));
     }
 
     lahirEl.addEventListener('change', hitung);
-    bupInputs.forEach(inp => inp.addEventListener('change', () => {
-      updateRadio();
-      hitung();
-    }));
-
+    bupInputs.forEach(inp => inp.addEventListener('change', () => { updateRadio(); hitung(); }));
     if (lahirEl.value) hitung();
 
-    /* ================= CUACA & PERLENGKAPAN ================= */
+    /* ================= 5. CUACA ================= */
     const LOC_KEY = 'cuacaLocASN';
     const locBadge = document.getElementById('locBadge');
     const weatherStatus = document.getElementById('weatherStatus');
@@ -1024,17 +1280,13 @@
       '2027-05-01': 'Hari Buruh Internasional',
       '2027-05-06': 'Kenaikan Isa Al Masih',
       '2027-06-01': 'Hari Lahir Pancasila',
-      '2027-08-17': 'Hari Kemerdekaan RI',
-      '2027-12-24': 'Cuti Bersama Natal',
-      '2027-12-25': 'Hari Raya Natal',
-      '2027-12-31': 'Malam Tahun Baru'
+      '2027-08-17': 'Hari Kemerdekaan RI'
     };
 
     function toggleCitySearch() {
       citySearch.classList.toggle('show');
       if (citySearch.classList.contains('show')) cityInput.focus();
     }
-
     function setStatus(msg) {
       weatherStatus.textContent = msg;
       weatherStatus.style.display = msg ? 'block' : 'none';
@@ -1042,26 +1294,15 @@
 
     function getWeatherInfo(code, tempMax, rainProb, uvMax, isLibur) {
       let icon = '🌤️', desc = 'Berawan sebagian', gear = '', fun = '';
-
-      if (code === 0) {
-        icon = '☀️'; desc = 'Cerah';
-      } else if (code === 1 || code === 2) {
-        icon = '🌤️'; desc = 'Sebagian berawan';
-      } else if (code === 3) {
-        icon = '☁️'; desc = 'Mendung';
-      } else if (code === 45 || code === 48) {
-        icon = '🌫️'; desc = 'Berkabut';
-      } else if (code >= 51 && code <= 57) {
-        icon = '🌦️'; desc = 'Gerimis';
-      } else if (code >= 61 && code <= 67) {
-        icon = '🌧️'; desc = 'Hujan';
-      } else if (code >= 71 && code <= 77) {
-        icon = '❄️'; desc = 'Salju';
-      } else if (code >= 80 && code <= 82) {
-        icon = '🌧️'; desc = 'Hujan lebat';
-      } else if (code >= 95) {
-        icon = '⛈️'; desc = 'Badai petir';
-      }
+      if (code === 0) { icon = '☀️'; desc = 'Cerah'; }
+      else if (code === 1 || code === 2) { icon = '🌤️'; desc = 'Sebagian berawan'; }
+      else if (code === 3) { icon = '☁️'; desc = 'Mendung'; }
+      else if (code === 45 || code === 48) { icon = '🌫️'; desc = 'Berkabut'; }
+      else if (code >= 51 && code <= 57) { icon = '🌦️'; desc = 'Gerimis'; }
+      else if (code >= 61 && code <= 67) { icon = '🌧️'; desc = 'Hujan'; }
+      else if (code >= 71 && code <= 77) { icon = '❄️'; desc = 'Salju'; }
+      else if (code >= 80 && code <= 82) { icon = '🌧️'; desc = 'Hujan lebat'; }
+      else if (code >= 95) { icon = '⛈️'; desc = 'Badai petir'; }
 
       const isHeavyRain = (code >= 63 && code <= 67) || (code >= 80 && code <= 82) || code >= 95 || rainProb >= 70;
       const isRain = (code >= 51 && code <= 62) || rainProb >= 40;
@@ -1069,37 +1310,24 @@
 
       if (isHeavyRain) {
         icon = code >= 95 ? '⛈️' : '☔';
-        if (code >= 95) desc = 'Badai petir';
-        else if (code >= 80) desc = 'Hujan lebat';
+        if (code >= 95) desc = 'Badai petir'; else if (code >= 80) desc = 'Hujan lebat';
         gear = '☔🧥 Bawa payung besar + mantel/jas hujan, siapkan sepatu/sandal cadangan.';
-        fun = isLibur
-          ? 'Libur! Kalau mau keluar rumah, bawa payung biar gak basah kuyup 🏖️☔'
-          : 'Bawa payung, jangan sampai basah kuyup sebelum sampai meja kerja 😅';
+        fun = isLibur ? 'Libur! Kalau mau keluar rumah, bawa payung biar gak basah kuyup 🏖️☔' : 'Bawa payung, jangan sampai basah kuyup sebelum sampai meja kerja 😅';
       } else if (isRain) {
-        icon = '🌦️';
-        if (code >= 61) desc = 'Hujan sedang';
+        icon = '🌦️'; if (code >= 61) desc = 'Hujan sedang';
         gear = '☂️ Siapkan payung lipat atau jas hujan tipis di tas.';
-        fun = isLibur
-          ? 'Mau libur tapi hujan? Payung lipat aman di tas, tetap bisa jalan-jalan ☂️😎'
-          : 'Mending repot bawa payung daripada repot nyari alasan telat gara-gara hujan 😂';
+        fun = isLibur ? 'Mau libur tapi hujan? Payung lipat aman di tas, tetap bisa jalan-jalan ☂️😎' : 'Mending repot bawa payung daripada repot nyari alasan telat gara-gara hujan 😂';
       } else if (code === 3 || code === 45 || code === 48) {
         gear = '☁️ Sedia payung lipat buat jaga-jaga, langit lagi mode "moody".';
-        fun = isLibur
-          ? 'Mendung pas libur, cocok buat santai di rumah ☕☁️'
-          : 'Mendung doang, santai dulu — tapi payung lipat tetap siaga di tas 😌';
+        fun = isLibur ? 'Mendung pas libur, cocok buat santai di rumah ☕☁️' : 'Mendung doang, santai dulu — tapi payung lipat tetap siaga di tas 😌';
       } else if (isHot) {
         icon = '☀️';
         gear = '☀️🕶️ Pakai topi, kacamata, sunscreen, dan bawa botol minum.';
-        fun = isLibur
-          ? 'Panas terik pas libur, siapkan minuman dingin dan topi 🥤🕶️'
-          : 'Panas terik! Jangan sampai keringetan kayak habis lari maraton 🥵';
+        fun = isLibur ? 'Panas terik pas libur, siapkan minuman dingin dan topi 🥤🕶️' : 'Panas terik! Jangan sampai keringetan kayak habis lari maraton 🥵';
       } else {
         gear = '😎 Cuaca bersahabat. Berangkat santai, tetap semangat kerja!';
-        fun = isLibur
-          ? 'Cuaca enak buat libur — nikmati waktu santai 🌈😌'
-          : 'Cuaca enak gini, pas banget buat ngantor tanpa drama 🌈';
+        fun = isLibur ? 'Cuaca enak buat libur — nikmati waktu santai 🌈😌' : 'Cuaca enak gini, pas banget buat ngantor tanpa drama 🌈';
       }
-
       return { icon, desc, gear, fun };
     }
 
@@ -1107,16 +1335,12 @@
       setStatus('Memuat ramalan cuaca...');
       weatherList.innerHTML = '';
       locBadge.textContent = label || 'Lokasi Anda';
-
       const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max&timezone=auto&forecast_days=7`;
-
       try {
         const res = await fetch(url);
-        if (!res.ok) throw new Error('Gagal mengambil data');
+        if (!res.ok) throw new Error('Gagal');
         const data = await res.json();
         const daily = data.daily;
-        if (!daily || !daily.time) throw new Error('Data tidak tersedia');
-
         weatherList.innerHTML = '';
         for (let i = 0; i < daily.time.length; i++) {
           const dateStr = daily.time[i];
@@ -1134,18 +1358,11 @@
           const tMin = Math.round(daily.temperature_2m_min[i]);
           const rainProb = daily.precipitation_probability_max[i] ?? 0;
           const uvMax = daily.uv_index_max[i] ?? 0;
-
           const info = getWeatherInfo(code, tMax, rainProb, uvMax, isLibur);
 
-          let badgeClass = 'badge-kerja';
-          let badgeText = '💼 Hari Kerja';
-          if (isHoliday) {
-            badgeClass = 'badge-holiday';
-            badgeText = `🎉 Libur: ${holidayName}`;
-          } else if (isWeekend) {
-            badgeClass = 'badge-libur';
-            badgeText = '🏖️ Libur / Weekend';
-          }
+          let badgeClass = 'badge-kerja', badgeText = '💼 Hari Kerja';
+          if (isHoliday) { badgeClass = 'badge-holiday'; badgeText = `🎉 Libur: ${holidayName}`; }
+          else if (isWeekend) { badgeClass = 'badge-libur'; badgeText = '🏖️ Libur / Weekend'; }
 
           const row = document.createElement('div');
           row.className = 'day-row' + (isHoliday ? ' holiday' : isWeekend ? ' weekend' : '');
@@ -1169,10 +1386,9 @@
           `;
           weatherList.appendChild(row);
         }
-
         setStatus('');
-      } catch (err) {
-        setStatus('⚠️ Gagal memuat cuaca. Coba tekan "📍 Pakai GPS" atau cari kota manual.');
+      } catch {
+        setStatus('⚠️ Gagal memuat cuaca. Coba "📍 Pakai GPS" atau cari kota manual.');
       }
     }
 
@@ -1182,31 +1398,22 @@
         if (!res.ok) return 'Lokasi Anda';
         const data = await res.json();
         const city = data.city || data.locality || data.principalSubdivision || 'Lokasi Anda';
-        const region = data.principalSubdivision && data.principalSubdivision !== city ? ', ' + data.principalSubdivision : '';
-        return city + region;
-      } catch {
-        return 'Lokasi Anda';
-      }
+        return city + (data.principalSubdivision && data.principalSubdivision !== city ? ', ' + data.principalSubdivision : '');
+      } catch { return 'Lokasi Anda'; }
     }
 
     function getGPSWeather() {
       setStatus('Mencari lokasi GPS Anda...');
-      if (!navigator.geolocation) {
-        setStatus('Browser tidak mendukung GPS. Gunakan pencarian kota manual.');
-        return;
-      }
+      if (!navigator.geolocation) return setStatus('Browser tidak mendukung GPS.');
       navigator.geolocation.getCurrentPosition(
         async (pos) => {
-          const lat = pos.coords.latitude;
-          const lon = pos.coords.longitude;
-          const name = await reverseGeocode(lat, lon);
-          localStorage.setItem(LOC_KEY, JSON.stringify({ lat, lon, name }));
-          fetchWeather(lat, lon, name);
+          const name = await reverseGeocode(pos.coords.latitude, pos.coords.longitude);
+          localStorage.setItem(LOC_KEY, JSON.stringify({ lat: pos.coords.latitude, lon: pos.coords.longitude, name }));
+          fetchWeather(pos.coords.latitude, pos.coords.longitude, name);
         },
         () => {
-          setStatus('Izin lokasi ditolak/gagal. Menampilkan Makassar — bisa diganti lewat "Cari Kota".');
-          const fallback = { lat: -5.1477, lon: 119.4327, name: 'Makassar (default)' };
-          fetchWeather(fallback.lat, fallback.lon, fallback.name);
+          setStatus('Izin lokasi ditolak. Menampilkan Makassar (default).');
+          fetchWeather(-5.1477, 119.4327, 'Makassar (default)');
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 }
       );
@@ -1219,31 +1426,22 @@
       try {
         const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=id&format=json`);
         const data = await res.json();
-        if (!data.results || data.results.length === 0) {
-          setStatus('Kota tidak ditemukan. Coba nama lain.');
-          return;
-        }
+        if (!data.results || !data.results.length) return setStatus('Kota tidak ditemukan.');
         const place = data.results[0];
         const name = place.name + (place.admin1 ? ', ' + place.admin1 : '');
         localStorage.setItem(LOC_KEY, JSON.stringify({ lat: place.latitude, lon: place.longitude, name }));
         citySearch.classList.remove('show');
         fetchWeather(place.latitude, place.longitude, name);
-      } catch {
-        setStatus('Gagal mencari kota. Periksa koneksi internet.');
-      }
+      } catch { setStatus('Gagal mencari kota.'); }
     }
 
     function initWeather() {
       try {
         const saved = JSON.parse(localStorage.getItem(LOC_KEY) || 'null');
-        if (saved && saved.lat && saved.lon) {
-          fetchWeather(saved.lat, saved.lon, saved.name);
-          return;
-        }
+        if (saved && saved.lat && saved.lon) return fetchWeather(saved.lat, saved.lon, saved.name);
       } catch {}
       getGPSWeather();
     }
-
     initWeather();
   </script>
 </body>
