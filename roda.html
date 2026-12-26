@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roda Keberuntungan ASN</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .wheel-card {
+      text-align: center;
+      background: linear-gradient(180deg, #ffffff 0%, #f7f5ff 100%);
+    }
+    .wheel-title { font-size: 1.08rem; font-weight: 700; color: #2d3748; margin-bottom: 6px; }
+    .wheel-sub { font-size: 0.8rem; color: #718096; margin-bottom: 14px; }
+    .wheel-wrap {
+      position: relative; width: 280px; height: 280px; margin: 0 auto 16px;
+    }
+    .wheel-pointer {
+      position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
+      width: 0; height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 26px solid #e53e3e;
+      filter: drop-shadow(0 3px 3px rgba(0,0,0,0.3));
+      z-index: 3;
+    }
+    #wheelCanvas {
+      width: 280px; height: 280px; border-radius: 50%;
+      box-shadow: 0 8px 24px rgba(102, 126, 234, 0.35), inset 0 0 0 6px #fff;
+      display: block;
+    }
+    .wheel-center {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 54px; height: 54px; border-radius: 50%; background: #fff;
+      border: 4px solid #667eea; display: flex; align-items: center; justify-content: center;
+      font-size: 1.25rem; box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      z-index: 2; pointer-events: none;
+    }
+    .spin-btn {
+      width: 100%; padding: 15px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff;
+      font-size: 1.08rem; font-weight: 800; letter-spacing: 0.5px; cursor: pointer;
+      box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+      transition: transform 0.15s, opacity 0.2s; font-family: inherit;
+    }
+    .spin-btn:active { transform: scale(0.98); }
+    .spin-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .prize-banner {
+      margin-top: 14px; padding: 14px; border-radius: 12px; background: #fefcbf;
+      border: 2px dashed #d69e2e; color: #744210; font-weight: 700;
+      font-size: 1rem; display: none; animation: popIn 0.35s ease;
+    }
+    .prize-banner.show { display: block; }
+    .prize-banner .prize-sub {
+      display: block; font-size: 0.78rem; font-weight: 600; color: #975a16; margin-top: 4px;
+    }
+    .wheel-tools { display: flex; gap: 8px; margin-top: 12px; }
+    .prize-editor {
+      display: none; margin-top: 14px; text-align: left;
+      background: #f7fafc; padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0;
+    }
+    .prize-editor.show { display: block; }
+    .prize-editor textarea {
+      width: 100%; min-height: 140px; padding: 10px; border: 2px solid #e2e8f0;
+      border-radius: 8px; font-family: inherit; font-size: 0.88rem;
+      line-height: 1.5; background: #fff; margin-bottom: 8px;
+    }
+    .prize-editor .hint { font-size: 0.75rem; color: #718096; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a href="index.html" class="back-btn">← Menu</a>
+      <span class="topbar-title">🎡 Roda Keberuntungan</span>
+    </div>
+
+    <div class="card wheel-card">
+      <div class="wheel-title">Putar Roda Keberuntungan</div>
+      <div class="wheel-sub">Tekan putar, tunggu berhenti, dan klaim hadiahmu!</div>
+
+      <div class="wheel-wrap">
+        <div class="wheel-pointer"></div>
+        <canvas id="wheelCanvas" width="560" height="560"></canvas>
+        <div class="wheel-center">🎁</div>
+      </div>
+
+      <button class="spin-btn" id="spinBtn" onclick="spinWheel()">🎡 PUTAR RODA</button>
+
+      <div class="prize-banner" id="prizeBanner">
+        🎉 Selamat! Kamu dapat:
+        <span id="prizeText" style="display:block; font-size:1.15rem; margin-top:4px;">—</span>
+        <span class="prize-sub">Bagikan ke grup kantor atau simpan buat penyemangat!</span>
+        <button class="btn-small primary" style="margin-top:10px; width:100%;" onclick="sharePrize()">📤 Bagikan Hadiah</button>
+      </div>
+
+      <div class="wheel-tools">
+        <button class="btn-small" onclick="togglePrizeEditor()">⚙️ Ubah Hadiah</button>
+        <button class="btn-small" onclick="resetPrizes()">♻️ Default</button>
+      </div>
+
+      <div class="prize-editor" id="prizeEditor">
+        <div class="hint">Tulis tepat <strong>8 baris</strong> (satu hadiah per baris). Cocok untuk doorprize rapat/acara kantor.</div>
+        <textarea id="prizeInput" rows="8"></textarea>
+        <button class="btn-small primary" style="width:100%;" onclick="savePrizes()">💾 Simpan Hadiah</button>
+      </div>
+    </div>
+
+    <div class="note">🎁 Hadiah & pengaturan tersimpan otomatis di HP Anda.</div>
+  </div>
+
+  <script>
+    const PRIZE_KEY = 'rodaHadiahASN';
+    const DEFAULT_PRIZES = [
+      '☕ Traktir Kopi Teman',
+      '🍩 Jajan Sehat Gratis',
+      '✨ Pulang Tepat Waktu',
+      '👏 Pujian untuk Tim',
+      '🎧 Fokus 30 Menit',
+      '🌿 Stretching 5 Menit',
+      '🎁 Doorprize Spesial',
+      '🍀 Keberuntungan BerAKHLAK'
+    ];
+    const WHEEL_COLORS = ['#667eea','#ed8936','#38b2ac','#e53e3e','#805ad5','#d69e2e','#3182ce','#dd6b20'];
+
+    let prizes = [...DEFAULT_PRIZES];
+    let wheelRotation = 0, isSpinning = false, lastWonPrize = '';
+
+    const canvas = document.getElementById('wheelCanvas');
+    const ctx = canvas.getContext('2d');
+    const spinBtn = document.getElementById('spinBtn');
+    const prizeBanner = document.getElementById('prizeBanner');
+    const prizeTextEl = document.getElementById('prizeText');
+    const prizeEditor = document.getElementById('prizeEditor');
+    const prizeInput = document.getElementById('prizeInput');
+
+    function loadPrizes() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(PRIZE_KEY) || 'null');
+        if (Array.isArray(saved) && saved.length === 8) prizes = saved;
+      } catch {}
+      prizeInput.value = prizes.join('\n');
+    }
+
+    function drawWheel() {
+      const size = 560, cx = size/2, cy = size/2, radius = size/2 - 12;
+      const slices = prizes.length, sliceAngle = (Math.PI * 2) / slices;
+      ctx.clearRect(0, 0, size, size);
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius + 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+
+      for (let i = 0; i < slices; i++) {
+        const start = i * sliceAngle, end = start + sliceAngle, mid = start + sliceAngle / 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(mid);
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 26px -apple-system, Segoe UI, Roboto, sans-serif';
+        let label = prizes[i].length > 19 ? prizes[i].slice(0, 18) + '…' : prizes[i];
+        ctx.fillText(label, radius - 26, 0);
+        ctx.restore();
+      }
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 38, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+      ctx.strokeStyle = '#667eea';
+      ctx.lineWidth = 6;
+      ctx.stroke();
+    }
+
+    function updateCanvasRotation() {
+      canvas.style.transform = `rotate(${wheelRotation}rad)`;
+    }
+
+    function spinWheel() {
+      if (isSpinning) return;
+      isSpinning = true;
+      spinBtn.disabled = true;
+      spinBtn.textContent = '🎲 Berputar...';
+      prizeBanner.classList.remove('show');
+
+      const extraTurns = 6 + Math.random() * 3;
+      const startRotation = wheelRotation;
+      const totalDelta = extraTurns * Math.PI * 2 + Math.random() * Math.PI * 2;
+      const duration = 4200, startTime = performance.now();
+
+      function animate(now) {
+        const t = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - t, 4);
+        wheelRotation = startRotation + totalDelta * eased;
+        updateCanvasRotation();
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          wheelRotation %= (Math.PI * 2);
+          updateCanvasRotation();
+          determineWinner();
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    function determineWinner() {
+      const slices = prizes.length, sliceAngle = (Math.PI * 2) / slices;
+      let normalized = (1.5 * Math.PI - wheelRotation) % (Math.PI * 2);
+      if (normalized < 0) normalized += Math.PI * 2;
+      const winnerIndex = Math.floor(normalized / sliceAngle) % slices;
+      lastWonPrize = prizes[winnerIndex];
+
+      prizeTextEl.textContent = lastWonPrize;
+      prizeBanner.classList.add('show');
+
+      try {
+        const ac = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ac.createOscillator(), g = ac.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(660, ac.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1320, ac.currentTime + 0.15);
+        g.gain.setValueAtTime(0.15, ac.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.4);
+        osc.connect(g); g.connect(ac.destination);
+        osc.start(); osc.stop(ac.currentTime + 0.4);
+      } catch {}
+
+      isSpinning = false;
+      spinBtn.disabled = false;
+      spinBtn.textContent = '🎡 PUTAR LAGI';
+    }
+
+    function sharePrize() {
+      if (!lastWonPrize) return;
+      const text = `🎡 Roda Keberuntungan ASN\n\n🎉 Aku dapat: ${lastWonPrize}`;
+      if (navigator.share) navigator.share({ title: 'Hadiah Roda', text }).catch(() => {});
+      else navigator.clipboard.writeText(text).then(() => alert('Hadiah disalin!'));
+    }
+
+    function togglePrizeEditor() {
+      prizeEditor.classList.toggle('show');
+      if (prizeEditor.classList.contains('show')) prizeInput.value = prizes.join('\n');
+    }
+
+    function savePrizes() {
+      const lines = prizeInput.value.split('\n').map(s => s.trim()).filter(Boolean);
+      if (lines.length !== 8) return alert('Isi tepat 8 baris hadiah (satu per baris).');
+      prizes = lines;
+      localStorage.setItem(PRIZE_KEY, JSON.stringify(prizes));
+      drawWheel();
+      prizeEditor.classList.remove('show');
+      alert('Hadiah berhasil disimpan!');
+    }
+
+    function resetPrizes() {
+      prizes = [...DEFAULT_PRIZES];
+      localStorage.removeItem(PRIZE_KEY);
+      prizeInput.value = prizes.join('\n');
+      drawWheel();
+      prizeEditor.classList.remove('show');
+      alert('Hadiah dikembalikan ke default.');
+    }
+
+    loadPrizes();
+    drawWheel();
+  </script>
+</body>
+</html>
