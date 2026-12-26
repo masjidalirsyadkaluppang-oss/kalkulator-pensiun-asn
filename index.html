@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalkulator Pensiun ASN</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px 16px;
+      color: #1a202c;
+    }
+    .container { max-width: 480px; margin: 0 auto; }
+    h1 {
+      font-size: 1.4rem;
+      text-align: center;
+      color: #fff;
+      margin-bottom: 20px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      color: #4a5568;
+    }
+    input[type="date"] {
+      width: 100%;
+      padding: 12px;
+      font-size: 1rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      background: #f7fafc;
+      margin-bottom: 20px;
+    }
+    input[type="date"]:focus {
+      outline: none;
+      border-color: #667eea;
+      background: #fff;
+    }
+    .radio-group { display: flex; gap: 12px; }
+    .radio-option {
+      flex: 1;
+      padding: 14px 12px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      text-align: center;
+      cursor: pointer;
+      background: #f7fafc;
+      transition: all 0.2s;
+      font-size: 0.95rem;
+    }
+    .radio-option input { display: none; }
+    .radio-option.selected {
+      border-color: #667eea;
+      background: #eef2ff;
+      color: #667eea;
+      font-weight: 700;
+    }
+    .result {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      margin-top: 16px;
+      display: none;
+    }
+    .result.show { display: block; }
+    .result-label {
+      font-size: 0.85rem;
+      opacity: 0.9;
+      margin-bottom: 6px;
+    }
+    .result-value {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+    .result-value.big { font-size: 1.7rem; }
+    .result-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .result-box {
+      background: rgba(255,255,255,0.15);
+      padding: 12px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .result-box .num {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .result-box .lbl {
+      font-size: 0.72rem;
+      opacity: 0.9;
+    }
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .countdown-item {
+      background: rgba(255,255,255,0.2);
+      padding: 12px 8px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .countdown-item .num {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .countdown-item .lbl {
+      font-size: 0.68rem;
+      opacity: 0.85;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .share-btn {
+      width: 100%;
+      padding: 14px;
+      background: #fff;
+      color: #667eea;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 18px;
+      display: none;
+    }
+    .share-btn.show { display: block; }
+    .share-btn:active { transform: scale(0.98); }
+    .note {
+      font-size: 0.75rem;
+      color: #fff;
+      text-align: center;
+      margin-top: 4px;
+      padding: 12px;
+      line-height: 1.6;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🧮 Kalkulator Pensiun ASN</h1>
+
+    <div class="card">
+      <label for="lahir">Tanggal Lahir</label>
+      <input type="date" id="lahir" max="2100-01-01">
+
+      <label>Batas Usia Pensiun (BUP)</label>
+      <div class="radio-group">
+        <label class="radio-option" id="opt58">
+          <input type="radio" name="bup" value="58" checked> 58 tahun
+        </label>
+        <label class="radio-option" id="opt60">
+          <input type="radio" name="bup" value="60"> 60 tahun
+        </label>
+      </div>
+    </div>
+
+    <div class="result" id="result">
+      <div class="result-label">Perkiraan Tanggal Pensiun (BUP)</div>
+      <div class="result-value big" id="tglPensiun">—</div>
+
+      <div class="result-row">
+        <div class="result-box">
+          <div class="num" id="hariPensiun">—</div>
+          <div class="lbl">Hari</div>
+        </div>
+        <div class="result-box">
+          <div class="num" id="usiaSaatIni">—</div>
+          <div class="lbl">Usia Saat Ini</div>
+        </div>
+      </div>
+
+      <div class="result-label">Sisa Waktu Menuju Pensiun</div>
+      <div class="countdown-grid">
+        <div class="countdown-item">
+          <div class="num" id="sisaTahun">0</div>
+          <div class="lbl">Tahun</div>
+        </div>
+        <div class="countdown-item">
+          <div class="num" id="sisaBulan">0</div>
+          <div class="lbl">Bulan</div>
+        </div>
+        <div class="countdown-item">
+          <div class="num" id="sisaHari">0</div>
+          <div class="lbl">Hari</div>
+        </div>
+      </div>
+
+      <div class="result-label" style="margin-top: 18px;">Total Sisa Hari</div>
+      <div class="result-value" id="totalHari">—</div>
+
+      <button class="share-btn" id="shareBtn" onclick="shareResult()">📤 Bagikan Hasil</button>
+    </div>
+
+    <div class="note">
+      ⚠️ Ini <strong>perkiraan</strong> berdasarkan BUP. Ketentuan resmi (misal pensiun mulai bulan berikutnya) bisa berbeda — konfirmasi ke bagian kepegawaian.
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'kalkulatorPensiunASN';
+    const lahirEl = document.getElementById('lahir');
+    const bupInputs = document.querySelectorAll('input[name="bup"]');
+    const opt58 = document.getElementById('opt58');
+    const opt60 = document.getElementById('opt60');
+    const resultEl = document.getElementById('result');
+    const shareBtn = document.getElementById('shareBtn');
+
+    // Muat data tersimpan
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      if (saved.lahir) lahirEl.value = saved.lahir;
+      if (saved.bup) {
+        const inp = document.querySelector(`input[name="bup"][value="${saved.bup}"]`);
+        if (inp) inp.checked = true;
+      }
+    } catch (e) {}
+
+    function updateRadio() {
+      const val = document.querySelector('input[name="bup"]:checked').value;
+      opt58.classList.toggle('selected', val === '58');
+      opt60.classList.toggle('selected', val === '60');
+    }
+    updateRadio();
+
+    function hitung() {
+      const lahirVal = lahirEl.value;
+      const bup = parseInt(document.querySelector('input[name="bup"]:checked').value);
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ lahir: lahirVal, bup }));
+
+      if (!lahirVal) {
+        resultEl.classList.remove('show');
+        shareBtn.classList.remove('show');
+        return;
+      }
+
+      const lahir = new Date(lahirVal + 'T00:00:00');
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+
+      const pensiun = new Date(lahir);
+      pensiun.setFullYear(pensiun.getFullYear() + bup);
+
+      const fmt = (d) => d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      const hari = pensiun.toLocaleDateString('id-ID', { weekday: 'long' });
+
+      document.getElementById('tglPensiun').textContent = fmt(pensiun);
+      document.getElementById('hariPensiun').textContent = hari;
+
+      // Usia saat ini
+      let usiaTahun = now.getFullYear() - lahir.getFullYear();
+      let usiaBulan = now.getMonth() - lahir.getMonth();
+      let usiaHari = now.getDate() - lahir.getDate();
+      if (usiaHari < 0) {
+        usiaBulan--;
+        const lastDayPrev = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+        usiaHari += lastDayPrev;
+      }
+      if (usiaBulan < 0) {
+        usiaTahun--;
+        usiaBulan += 12;
+      }
+      document.getElementById('usiaSaatIni').textContent = `${usiaTahun} th ${usiaBulan} bl`;
+
+      // Countdown
+      if (pensiun <= now) {
+        document.getElementById('sisaTahun').textContent = '0';
+        document.getElementById('sisaBulan').textContent = '0';
+        document.getElementById('sisaHari').textContent = '0';
+        document.getElementById('totalHari').textContent = 'Sudah mencapai BUP';
+      } else {
+        let sisaTahun = pensiun.getFullYear() - now.getFullYear();
+        let sisaBulan = pensiun.getMonth() - now.getMonth();
+        let sisaHari = pensiun.getDate() - now.getDate();
+
+        if (sisaHari < 0) {
+          sisaBulan--;
+          const lastDayPrev = new Date(pensiun.getFullYear(), pensiun.getMonth(), 0).getDate();
+          sisaHari += lastDayPrev;
+        }
+        if (sisaBulan < 0) {
+          sisaTahun--;
+          sisaBulan += 12;
+        }
+
+        document.getElementById('sisaTahun').textContent = sisaTahun;
+        document.getElementById('sisaBulan').textContent = sisaBulan;
+        document.getElementById('sisaHari').textContent = sisaHari;
+
+        const totalHari = Math.ceil((pensiun - now) / (1000 * 60 * 60 * 24));
+        document.getElementById('totalHari').textContent = totalHari.toLocaleString('id-ID') + ' hari';
+      }
+
+      resultEl.classList.add('show');
+      shareBtn.classList.add('show');
+    }
+
+    function shareResult() {
+      const tgl = document.getElementById('tglPensiun').textContent;
+      const hari = document.getElementById('hariPensiun').textContent;
+      const sisaTh = document.getElementById('sisaTahun').textContent;
+      const sisaBl = document.getElementById('sisaBulan').textContent;
+      const sisaHr = document.getElementById('sisaHari').textContent;
+      const total = document.getElementById('totalHari').textContent;
+
+      const text = `🧮 Perkiraan Pensiun Saya\n\n📅 Tanggal BUP: ${tgl}\n📆 Hari: ${hari}\n⏳ Sisa: ${sisaTh} tahun ${sisaBl} bulan ${sisaHr} hari\n📊 Total: ${total}\n\nDihitung dengan Kalkulator Pensiun ASN`;
+
+      if (navigator.share) {
+        navigator.share({ title: 'Kalkulator Pensiun ASN', text }).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(text).then(() => {
+          alert('Hasil disalin ke clipboard!');
+        }).catch(() => {
+          alert('Bagikan manual:\n\n' + text);
+        });
+      }
+    }
+
+    lahirEl.addEventListener('change', hitung);
+    bupInputs.forEach(inp => inp.addEventListener('change', () => {
+      updateRadio();
+      hitung();
+    }));
+
+    if (lahirEl.value) hitung();
+  </script>
+</body>
+</html>
